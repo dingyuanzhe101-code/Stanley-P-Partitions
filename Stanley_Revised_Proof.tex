@@ -1,0 +1,1139 @@
+% Compile three times with XeLaTeX and the standard Latin Modern fonts.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{fontspec,amsmath,amsthm,unicode-math}
+\usepackage{xcolor,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmathfont{Latin Modern Math}
+\definecolor{sea}{HTML}{00665E}
+\definecolor{ink}{HTML}{192D42}
+\definecolor{muted}{HTML}{485F72}
+\definecolor{wash}{HTML}{EAF5F2}
+\definecolor{rust}{HTML}{A44A24}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea]{hyperref}
+\usepackage{booktabs,microtype}
+\hypersetup{pdftitle={Layer matchings and local cancellations in Stanley's P-partitions conjecture},pdfauthor={Tony Yuanzhe Ding, David Guoliang Wang},pdfsubject={Proposed proof. Research draft, 16 December 2026},bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyhead[L]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{sea}P-PARTITIONS}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Research draft\quad 16 December 2026}
+\fancyfoot[R]{\sffamily\color{sea}\bfseries\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{.6pt plus .3pt}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus .8pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus .8pt}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.11}
+\setlength{\jot}{2.6pt}
+\makeatletter
+\def\@listi{\leftmargin\leftmargini\topsep 3pt plus 1pt\parsep 1pt\itemsep 1pt}
+\let\@listI\@listi
+\makeatother
+\widowpenalty=6000 \clubpenalty=6000
+\raggedbottom
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.4ex plus -.7ex minus -.2ex}{1.1ex plus .3ex}{\normalfont\Large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-2.0ex plus -.6ex minus -.2ex}{.55ex plus .15ex}{\normalfont\large\bfseries\color{ink}}}
+\makeatother
+\newcommand{\tagg}[1]{\par\addvspace{3pt}\noindent{\bfseries\color{sea}#1.}\enspace\ignorespaces}
+\newcommand{\boxx}[1]{\par\addvspace{3pt}\noindent#1\par\addvspace{3pt}}
+\newcommand{\bp}{\par\noindent\textit{Proof.}\enspace\ignorespaces}
+\newcommand{\ep}{\unskip\nobreak\hfill\textcolor{sea}{\rule{4.5pt}{4.5pt}}\par}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newcommand{\HH}{\mathrel{\xrightarrow{\ H\ }}}
+\newcommand{\Inv}{\mathcal I}
+\newcommand{\J}{\mathcal J}
+\newcommand{\VV}{\mathrel{\xrightarrow{\ V\ }}}
+\newcommand{\av}{\mathbb{E}}
+\newcommand{\bs}{\setminus}
+\newcommand{\col}{\mathop{\rm col}}
+\newcommand{\cp}{\mathrm{col}}
+\newcommand{\dn}{\mathord{\downarrow}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hc}{h_1}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\len}{n}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\row}{\mathop{\rm row}}
+\newcommand{\rp}{\mathrm{row}}
+\newcommand{\slt}{\mathcal C}
+\newcommand{\st}{<_{\!V}}
+
+\hypersetup{bookmarksdepth=2}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Hh}{\mathsf H}
+\newcommand{\X}{\mathsf X}
+\newcommand{\Y}{\mathsf Y}
+\newcommand{\sect}[1]{\section{#1}}
+\newcommand{\para}[1]{\tagg{#1}}
+\newcommand{\manuscriptauthors}{Tony Yuanzhe Ding and David Guoliang Wang}
+\author{\manuscriptauthors}
+\begin{document}
+\lefthyphenmin=3\righthyphenmin=3
+\thispagestyle{empty}
+\pdfbookmark[1]{Layer matchings and local cancellations}{firstpage}
+\noindent{\sffamily\small\bfseries\color{sea} RESEARCH DRAFT\quad / \quad REVISED PROOF}
+\hfill{\small\sffamily\color{muted}16 December 2026}\par
+\vspace{10pt}
+\noindent{\fontsize{20}{24}\selectfont\bfseries\color{ink}
+Layer matchings and local cancellations in\\[1pt]Stanley's \(P\)-partitions conjecture\par}
+\vspace{7pt}
+\noindent{\large\color{ink}\manuscriptauthors\par}
+\vspace{2pt}
+\noindent{\small\itshape\color{muted}Beijing Institute of Technology, Beijing, China\par}
+\begin{abstract}
+We propose a proof of Stanley's conjecture on symmetric $P$-partition enumerators. A largest colour class gives a matching between consecutive layers. Two projections of the matching restrict how turns may meet. The remaining turns occur in pairs ordered by the labels. A weighted sum over permutations has an explicit nonzero coefficient whenever a pair remains.
+\end{abstract}
+\section{Symmetry and matchings}\label{layer}
+Let \(P\) be a finite poset with an injective labelling
+\(\omega:P\to\mathbb Z\). A cover is weak (\(H\)) if the label
+increases and strict (\(V\)) if it decreases. A \(P\)-partition
+\(f:P\to\mathbb Z_{>0}\) increases weakly along \(H\) and strictly
+along \(V\). Suppressing \(\omega\), write
+\[
+ K_P=\sum_f\prod_{v\in P}x_{f(v)},\qquad
+ c_P(\alpha)=[x_1^{\alpha_1}\cdots x_j^{\alpha_j}]K_P
+ \quad(\alpha\vDash |P|).
+\]
+Symmetry of \(K_P\) means that permuting the parts of any composition
+\(\alpha\) preserves \(c_P(\alpha)\). We put \(K_\varnothing=1\).
+
+Stanley asked when this symmetry occurs \cite{Stanley}.
+The conjecture is that it occurs exactly for skew Young diagrams
+with weak covers to the right and strict covers downwards, up to
+isomorphism preserving cover types \cite[Conjecture~2.2]{BM}.
+We call these \emph{Schur-labelled skew shapes}, allowing disconnected
+diagrams. Sufficiency follows from the skew Schur interpretation.
+
+A \emph{fork} consists of two covers of the same type sharing a lower
+or an upper endpoint. A \emph{turn} consists of consecutive covers
+of different types. It is \emph{convex} if its endpoints enclose just
+the indicated middle element. Write \(N_A,N_B\) for the counts of
+\[
+ A\colon\ x\VV y\HH z,\qquad
+ B\colon\ x\HH y\VV z,\qquad [x,z]=\{x,y,z\}.
+\]
+By Malvenuto's criterion \cite[Theorem~3.10]{McN}, the forbidden
+configurations for Schur-labelled skew shapes are precisely forks
+and convex turns (the latter two are $B_5,B_6$ in Figure~7 there).
+
+\begin{mainthm}[Stanley's conjecture]\label{th:main}
+For a finite labelled poset $(P,\omega)$, the enumerator $K_P$ is symmetric if and only if its connected components are Schur-labelled skew shapes.
+\end{mainthm}
+
+\tagg{Plan}Section~\ref{model} states the structure theorem for a smallest counterexample. Its proof in Appendices~\ref{projection}--\ref{shared} uses only this section. Sections~\ref{window}--\ref{local} evaluate one operator on the resulting diagrams. Section~\ref{finalstep} uses this evaluation to rule them out.
+
+\tagg{Two symmetries}Order reversal, together with reversal of the labels so that cover types are preserved, reverses contents and thus preserves symmetry. Interchanging \(H,V\) also preserves symmetry. Indeed, complementing the labels complements descent sets in the linear-extension expansion in Gessel's fundamentals \(F_D\). The linear map \(F_D\mapsto F_{[n-1]\bs D}\) sends \(s_\lambda\) to \(s_{\lambda'}\) by transposing standard tableaux. These expansions are recalled in \cite[Section~2]{BM}. This step uses the labelling hypothesis.
+
+\tagg{Components}Symmetry is inherited by the connected components. One elementary justification is to restrict to \(N\) variables with \(N\) large compared to the total degree \(n\). Indeed \(K_{P\sqcup Q}=K_PK_Q\). An irreducible factor in a symmetric product has at most \(n\) distinct translates up to scalar under permutations. The alternating group \(A_N\) acts trivially on this orbit. Otherwise simplicity would embed it into \(S_n\), impossible by order for \(N\ge n+2\) and \(N\ge5\). Its scalar action is trivial too. The factor is symmetric since every monomial of degree at most \(n\) misses at least two variables for \(N\ge n+2\). This works for all sufficiently large \(N\), hence also for the original series. Each component enumerator is therefore symmetric.
+
+\subsection{A largest colour class and the neighbourhood identity}\label{L1}
+Write \(u\st v\) when some saturated path from \(u\) to \(v\) contains a \(V\)-edge. Set \(h(v)=1+\max\{\#V\text{ on a path ending at }v\}\), allowing a path of length zero. Put \(L_i=\{h=i\}\), \(L=L_1\), \(M=L_2\), and \(k=|L|\). Write \(U\) for the analogous first layer from above. The height of \(v\) in the strict relation \(<_{\!V}\), starting at one, is \(h(v)\) by cutting paths at their strict edges.
+
+\tagg{Full layers}For a filling using consecutive colours starting at one, the first colour class lies in \(L\), and assigning colour 1 to all of \(L\) always works. Hence \(c_P(k,\delta)=c_{P\bs L}(\delta)\). Deleting \(L\) decreases each remaining height by one. Indeed \(L\) consists of the minimal points of \(<_{\!V}\). A longest strict chain loses its first point, and any strict chain of remaining points can be extended downwards by a point of \(L\). The strict relation on the remainder is the restriction, since the remainder is a filter. The dual statement holds for \(U\). If \(K_P\) is symmetric then both deletions preserve symmetry, \(|L|=|U|\), and
+\begin{equation}
+             K_{P\bs L}=K_{P\bs U}.\label{eq:L1}
+\end{equation}
+Indeed, the greatest achievable first and last parts agree. Symmetry also bounds \emph{every} part by \(k\).
+
+\tagg{Lemma 1}For each order ideal \(A\) of \(M\), let
+\[
+  N(A)=\{u\in L:u\st v\text{ for some }v\in A\}.
+\]
+If \(K_P\) is symmetric, then \(|N(A)|=|A|\) for every such ideal.
+\bp Both \(N(A)\) and \(L\cup A\) are ideals of \(P\). For nonempty \(A\), colour \(N(A)\) first, then \((L\bs N(A))\cup A\), then the rest in a linear extension. No strict edge lies within the second class. Its size is \(k-|N(A)|+|A|\), so \(|N(A)|\ge |A|\).
+
+Compare $(k,r,\delta)$ and $(r,k,\delta)$ for $r>0$. In the first the initial sets are $L,A$ for $A$ an ideal of $M$ of size $r$. In the second their union $E$ lies in $L\cup M$. For $A=E\cap M$ we have $r\le |A|\le |N(A)|\le r$, as $N(A)$ must all be first. Hence $E=L\cup A$ and the first set is exactly $N(A)$. Conversely this initial colouring works whenever $|N(A)|=r$, by the ideal conditions above. Thus
+\[
+ c_P(k,r,\delta)-c_P(r,k,\delta)=
+ \sum_{\substack{A\text{ ideal of }M,\ |A|=r\\|N(A)|>r}}c_{P\bs(L\cup A)}(\delta).
+\]
+Taking $\delta$ all ones makes every summand positive. Symmetry proves the claim.\ep
+
+\tagg{Lemma 2}There is an injection \(\mu:M\to L\) such that \(\mu(v)\VV v\), and \(N(A)=\mu(A)\) for every ideal \(A\) of \(M\). All \(V\)-covers between these layers occur in the injection.
+\bp For \(v\in M\), subtract \(N(\dn_M v\bs\{v\})\) from \(N(\dn_M v)\). Lemma 1 gives a single new element \(u\). A strict path from \(u\) to \(v\) cannot pass through another point of \(M\) before \(v\). It cannot pass through \(u'\in L\) strictly above \(u\) either, since then \(u'\) would also be new. Thus \(u\VV v\). Conversely any strict lower cover in $L$ is new, since an earlier witness in $M$ would lie strictly between its endpoints. Along any linear extension of \(M\), each step introduces exactly one neighbour, necessarily this \(u\). Taking an extension beginning with \(A\) proves the assertions.\ep
+
+\subsection{Minimal counterexamples and the two orientations}\label{L2}
+Iterating Lemma 2 gives an injection \(\mu:R=P\bs L\to P\) along \(V\)-covers. Its image lies in \(S=P\bs U\). It is bijective onto $S$ since $|L|=|U|$. In particular every point with a strict successor has a strict upper cover. Every matching edge raises \(h\) by exactly one. The upper construction gives the same edges. Indeed any bijection by \(V\)-covers from \(R\) down to \(S\) has total height drop
+\[
+       \sum_{v\in R}h(v)-\sum_{u\in S}h(u)=|R|.
+\]
+All drops are positive, so each is one and Lemma 2 forces the choice. The matched edges partition \(P\) into vertical chains from \(L\) to \(U\), allowing singletons. Interchange the types to obtain the horizontal chains. Here the upper and lower matchings coincide separately for each type.
+
+\tagg{Reduction}A convex suborder contains every interval between
+its elements, so all retained intervals and covers are unchanged.
+Suppose necessity fails and choose a counterexample with the fewest elements. Connectedness follows from the component argument above. For either type we may perform a \emph{full deletion}, removing the entire first layer from below or from above. Each remainder is convex with symmetric enumerator. Therefore the four full deletions are skew shapes. We call such a connected counterexample with all four deletions skew a \emph{reduced counterexample}.
+
+\tagg{Lemma 3}In a reduced counterexample every convex turn starts at a minimal element and ends at a maximal element. Every unmatched cover runs from a minimal element to a maximal element.
+\bp If the start of a convex turn has an incoming cover, the first layer for that cover type misses the whole turn. This contradicts the reduction. Reverse the order for the other end. An unmatched cover has another cover of its type at each end by the two matching bijections. The same argument with the outgoing fork and incoming fork applies.\ep
+
+\tagg{Lemma 4}Each nonconvex turn belongs to precisely one commuting square.
+\bp On any saturated path of length at least two, every edge is matched by Lemma 3. In particular all such paths starting at a fixed vertex with the same edge type have the same first edge. The last edge is likewise determined by its type and endpoint. Suppose \(x\VV y\HH z\) has an alternative saturated path. It starts with \(H\) and ends with \(V\). If it has length greater than two, move its first \(V\) left past consecutive \(H\)'s. Each interchange uses a turn in a proper subinterval of \([x,z]\). More explicitly, if its start is nonminimal or its end is nonmaximal, some full deletion retains the turn in a skew shape, where the opposite two-step path exists. A proper subinterval here has this property. We obtain a path starting with \(x\VV y\) of length greater than two, contradicting \(y\HH z\). Hence the alternative path has length two. The other case follows by swapping types.\ep
+
+\tagg{Lemma 5}In a reduced counterexample $N_A=N_B$.
+\bp The \(H\)-edges of \(R\) count all \(VH\) turns, since each source in \(R\) has a unique incoming \(V\)-edge usable in a turn. Dually the \(H\)-edges of \(S\) count all \(HV\) turns. Both \(R,S\) are skew. Their numbers of horizontal edges agree, since these are size minus number of rows. Row count is the greatest first part after interchanging the types, so \eqref{eq:L1} gives equality. Subtract the squares counted once on each side by Lemma 4.\ep
+
+\subsection{Moving a largest class}\label{L3}
+Index the matched covers $p_i\VV q_i$ by $i\in I$. On $I$ use the orders $S$ of the $p_i$ and $R$ of the $q_i$, identifying them with the full deletions $P\bs U$ and $P\bs L$. Call unmatched covers \emph{jumps}. Each vertical jump $p_i\VV q_j$ imposes an arrow $i\to j$. Let $\Inv$ consist of common ideals $J$ of $R,S$ satisfying $j\in J\Rightarrow i\in J$ for all arrows. For ordered alphabets $X$ followed by $Y$ we have
+\begin{equation}\label{eq:Q1}
+ \sum_{J\in\Inv} K_{S[J]}(X)K_{R-J}(Y)
+    = K_R(X+Y)=K_S(X+Y).
+\end{equation}
+\bp Insert between $X,Y$ a letter of multiplicity $k=|L|$. It occurs once on each matched vertical chain. Then $p_i$ precedes the letter exactly when $q_i$ is at or before it. Calling this set of indices $J$, the two cuts are $p_J$ and $L\cup q_J$. They are ideals precisely when $J$ is an ideal in both projections. Conversely they determine the special letter's position on every chain, including singletons. The only possible violation across the cuts is a strict jump whose endpoints both receive the letter. Equivalently $i\notin J,\ j\in J$, since these cuts are ideals. Thus arbitrary fillings on $p_J$ and $q_{I\bs J}$ work exactly under the arrow conditions. Move the letter first and last by symmetry.\ep
+
+The ordinary expansion of $K_R(X+Y)$ uses all $R$-ideals, with prefix $K_{R[J]}$. In particular, if $R,S$ agree on $I$, no arrow is possible. Indeed $\dn_R j$ omits $i$ since $p_i<q_i\le q_j$ would contradict the cover. The left side would lack a positive term.
+
+\tagg{Lemma 6}If the reduced order has no convex turns then it has no forks.
+\bp The vertical edges in both projections are precisely consecutive matches $q_i=p_j$ by Lemma 3. Each horizontal edge $q_i\HH q_j$ closes a turn $p_i\VV q_i\HH q_j$ to a square by Lemma 4, giving $p_i\HH p_j$, and conversely. Thus $R=S$ and there are no vertical jumps. Interchange the types. All covers now belong to their chain matchings.\ep
+
+\tagg{Lemma 7}The middle of every convex turn of the reduced order has all four incidences, one incoming and one outgoing of each type.
+\bp Consider \(x\VV y\HH z\). If \(y\in U\), then \(y,z\) lie in the first layer from above. In the dual version of Lemma 2, the strict predecessors matched to them are \(x,q\), respectively. As \(x\st z\), applying the neighbourhood identity to the principal ideal of \(x\) in the dual second layer gives \(x\le q\) in the original order. Here \(q\ne x\) by injectivity and \(q\ne y\) since \(y\in U\). Now \(x<q<z\) contradicts convexity. Thus \(y\) has a vertical successor. Reverse the order and interchange types to see that it has a horizontal predecessor. The case \(HV\) follows by interchanging types. No further incident covers are possible by Lemma 3.\ep
+
+
+\tagg{The grid case}On a set of grid cells retaining any subset of the rightward and downward unit comparisons, apply the matchings directly. For $x\VV y\HH z$ there must be a vertical lower cover of $z$ and a horizontal upper cover of $x$. The unit coordinates force these to use the same fourth cell. Interchange types for the other turn. Forks are impossible, and the embedding of a connected component is determined up to translation by its unit steps. Thus symmetry forces skew components with no missing internal edge.
+
+\section{The paired configuration}\label{model}
+By Lemmas 5 and 6 a reduced counterexample has $N_A=N_B=m>0$.
+
+\tagg{Structure theorem}\label{struct}Every reduced counterexample has the following form. The proof uses \eqref{eq:Q1} in Appendix~\ref{projection}, the column and bridge analysis in Appendix~\ref{strings}, and a comparison through degree four in Appendix~\ref{shared}.
+
+\tagg{Pairs}\label{W2}There are \(m\) vertices, each representing two turns
+\[
+             x_i\VV y_i\HH z_i,\qquad a_i\HH w_i\VV b_i.
+\]
+At a \emph{short} vertex \(y_i=w_i\) and there are no other internal covers. At a \emph{long} vertex the central diagram is a string of \(k_i\ge1\) two-by-two squares, successive squares sharing a corner along the southwest to northeast diagonal. Its extreme cells are \(w_i\) at the southwest and \(y_i\) at the northeast. At such a long vertex there are also the two jumps \(x_i\VV b_i\) and \(a_i\HH z_i\). Set \(k_i=0\) at a short vertex.
+
+\begin{center}
+\begin{tikzpicture}[x=.86cm,y=.70cm,>=Stealth,font=\small]
+\foreach \i in {0,1,2}
+ \foreach \j in {0,1}
+ \foreach \k in {0,1}
+ \filldraw[draw=white,fill=sea!14](\i+\j,\i+\k)rectangle++(1,1);
+\foreach \c/\i in {w/0,y/3}{
+ \fill[ink](\i,\i)rectangle++(1,1);
+ \node[white]at(\i+.5,\i+.5){\(\c\)};}
+\foreach \c/\i/\j in {a/-1/.5,b/.5/-1,x/3.5/5,z/5.3/3.5}{
+ \node[draw=sea,rounded corners=2pt,minimum size=6mm](\c)at(\i,\j){\(\c\)};}
+\draw[thick,sea,->](a)--(.04,.5);
+\draw[thick,rust,->](x)--(3.5,3.97);
+\draw[thick,rust,->](.5,.04)--(b);
+\draw[thick,sea,->](3.97,3.5)--(z);
+\draw[thick,rust,dashed,->,rounded corners=5pt](x)--(5.9,5)--(5.9,-1)--(b);
+\draw[thick,sea,dashed,->,rounded corners=5pt](a)--(-1,-1.8)--(6.6,-1.8)--(6.6,3.5)--(z);
+\node[anchor=west,text width=5.7cm,muted]at(7.1,1.65){A long vertex with \(k_i=3\). The dashed arrows are covers. Each outlined cell occurs in one additional skew diagram, its attachment.};
+\end{tikzpicture}
+\end{center}
+
+Attachments are connected skew diagrams with \(H\) to the right and \(V\) down. Each of the four endpoints has one neighbour in its attachment. The following table identifies it.
+\[
+\begin{array}{c|c|c|c}
+\text{cell}&\text{corner}&\text{line of length two}&\text{neighbour}\\ \hline
+x&\text{southwest}&\text{bottom row}& f\text{ on right}\\
+z&\text{southwest}&\text{first column}& c\text{ above}\\
+a&\text{northeast}&\text{last column}& g\text{ below}\\
+b&\text{northeast}&\text{top row}& d\text{ on left}
+\end{array}
+\]
+An exterior attachment has just one endpoint. A connection has two, at opposite corners of distinct vertices. There are no other edges.
+
+\tagg{Directions}\label{W3}Number the vertices so that each connection goes from $x_i$ or $z_i$ to $a_j$ or $b_j$ with $i<j$. We call $j$ its head. The order comes from the labels and is independent of the order used later to assign operators. Write $X_i,Z_i,A_i,B_i$ for the full attachments at the four respective endpoints. Call $x_i$ to $a_j$ and $z_i$ to $b_j$ like connections (types $S$ and $R$ respectively), the other two mixed.
+Swapping types transposes the attachments and exchanges $x,a$ and $z,b$. Reversing the order and labels rotates the diagrams by a half-turn and exchanges $x,b$ and $z,a$. Both operations reverse the graph numbering.
+\tagg{Lengths}For a connected nonempty diagram \(D\) put
+\[
+ n(D)=\row D+\col D-1,\qquad I_D=K_{\text{interior of }D}.
+\]
+Its interior consists of cells having a northwest diagonal neighbour. The other cells form the northwest boundary, of size \(n(D)\). All diagram lengths below mean \(n\), invariant under the four readings. Put \(n(\varnothing)=0,\ I_\varnothing=1\).
+
+No connection is a single row or column. At the minimum possible length three the endpoint conditions allow only a like connection. At length four the conditions on the first column and top row at \(z,b\) would require more than two rows and more than two columns. This rules out \(R\), and rotation rules out \(S\).
+\section{One test with three window sizes}\label{window}
+
+Work on the order ideals of $P$, with products read from left to right. The matrix entry $H_j(I,J)$ is $1$ if $I\subseteq J$ and $J-I$ is a legal colour class of size $j$, and zero otherwise. Put $H_0=1$ and $\Hh(s)=\sum_{j\ge0}H_j s^j$. In increasing label order, multiply the factors $1+sE_u$, where $E_u$ adds $u$ if possible. This gives $\Hh(s)$ since among comparable elements in one colour all labels must increase. Inversion reverses the order and replaces $s$ by $-s$, since $E_u^2=0$. On a skew diagram the two operators remove a horizontal strip and a signed vertical strip, respectively.
+
+\subsection{Primitive operators}\label{W5}
+Use $[U,V]=UV-VU$ and put
+\[
+ C=[H_1,H_2],\qquad D=[H_1,H_3]-H_1 C,\qquad
+ E=[H_2,H_3]-H_1[H_1,H_3]+H_2 C .
+\]
+The coefficients of $uv^2,uv^3,u^2v^3$ in
+\[
+ T=\Hh(u)^{-1}\Hh(v)^{-1}[\Hh(u),\Hh(v)]
+\]
+are $C,D,E$. For the last coefficient the two multiples of $C$ combine to $H_1^2 C-(H_1^2-H_2)C=H_2 C$. In the free algebra with coproduct $\Delta H_j=\sum_{a+b=j} H_a\otimes H_b$, the series $1+T$ is group-like. Since $T$ starts in total degree three, $T\otimes T$ starts in degree six. Thus all three coefficients are primitive.
+
+A \emph{window} is the convex set between the ideals just before and after a central operator. Splitting each colour between two disjoint components gives precisely this coproduct. A primitive operator therefore vanishes on disconnected windows. Each of $C,D,E$ also vanishes on skew windows, since it is a sum of adjacent exchanges in the contents. Hence a nonzero window contains a forbidden triple. Convexity preserves both covers and intervals.
+
+\subsection{Triples and their order}\label{W6}
+The complete list of nonzero triples follows by counting the two contents $12,21$. A string $xyz$ in a list denotes a set of cells.
+\[
+\begin{array}{c|l|l}
+ &C=1&C=-1\\ \hline
+ k=0 & xyz & ayb\\
+ k>0 & xyz,\ xyb,\ ayz & awb,\ xwb,\ awz
+\end{array}
+\]
+These are all the forbidden triples in the model. At a short pair they meet. At a long pair the only disjoint choices are $(xyz,awb),(xyb,awz),(ayz,xwb)$. Each has comparisons in both directions, using respectively the two jumps, the relations $y<z,w<b$, and the relations $x<y,a<w$. Thus two successive or separated windows cannot use triples of the same pair. In a product of $m$ windows every surviving term must use every pair exactly once.
+
+\subsection{Excluding a three-cell connection}\label{W4}
+\tagg{Lemma~\ref{W4}}If the enumerator is symmetric, every like connection has length at least five and every
+mixed connection has length at least four.
+
+\bp By Section~\ref{W3} it suffices to exclude length three. Such a
+connection has three cells, with two maxima \(z_i,b_j\) above a
+common minimum (type \(R\)), or two minima \(x_i,a_j\) below a common
+maximum (type \(S\)). Consider the primitive operator
+\[
+ [C,[H_1,C]]=2CH_1C-C^2H_1-H_1C^2.
+\]
+A nonzero seven-cell window must be connected. Its two disjoint
+triples come from different pairs by Section~\ref{W6}. The one
+remaining cell must join them through a connection. Indeed a path
+between opposite corners of \(D\) uses at least \(n(D)\) cells, of
+which only the endpoints can be in the triples. Thus the connection
+has length three. In type \(R\) the joining minimum
+must precede both triples, leaving only \(-H_1C^2\). In type \(S\)
+the joining maximum must follow both, leaving only \(-C^2H_1\). For either, the two orders of
+the triples give a total of \(-2\epsilon_1\epsilon_2\), where
+\(\epsilon_i\) is the sign in the triple table.
+
+Put \(c_i=1+\ind_{k_i>0}\). A triple through a maximum requires at
+least \(c_i\) preceding cells within its pair. For a short pair this is
+the other minimum. For a long pair, let \(l\) be immediately left of
+\(y\). At \(z\), the triples \(xyz,ayz\) require respectively \(a,l\)
+and \(x,l\), whereas \(awz\) requires at least \(x,l,y\). At \(b\) both minimum choices \(awb,xwb\) have sign \(-1\). All these
+minimum costs are attained using minimal cells. A triple through a
+minimum also costs at least \(c_i\) within its pair, by the same list.
+Its maximum needs an additional predecessor in its attachment,
+outside the joining path.
+
+Minimize \(c_i+c_j\) over length-three connections, rotating if
+necessary so that a minimizer has type \(R\). Apply the operator
+after precisely this many singleton cuts, completing by singletons.
+Only type \(R\) at minimum cost survives. Its two signs are
+\(+1\) at \(z_i\) and \(-1\) at \(b_j\), so every contributing
+window has value \(+2\), and the minimum predecessors together with the
+window form an ideal, so at least one term occurs. This contradicts
+symmetry.\ep
+
+\subsection{The slot and its local lists}\label{W7}
+Give each of $m$ slots two parameters $s,\lambda$. Its operator is
+\begin{equation}\label{slot}
+ \Hh(s)\big(5C+(4-\lambda)sD+3s^2E\big)\Hh(s)^{-1}.
+\end{equation}
+Start at the empty ideal, apply the slots in order and sum the final entries at $I$ against $K_{P-I}(W)$ for a fresh alphabet $W$ of sufficiently many positive letters. If $K_P$ is symmetric this sum vanishes for every ordered list. Indeed expand the inverses as geometric series in $1-\Hh(s)$ and use any one central exchange. In a term ending at $I$ the total degree in the $s$'s is $|I|-3m$. Each central window consumes exactly three more cells than its exponent of $s$.
+
+For $k>0$ denote the diagonal of the string by $u_0=y,\ldots,u_k=w$. For $1\le j\le k$ the square edges are
+\[
+ v_j\HH u_{j-1},\qquad v_j\VV u_j,\qquad
+ u_{j-1}\VV t_j,\qquad u_j\HH t_j .
+\]
+Set $P=v_k,\ T=t_k$ in this calculation. Encode a set by the product of its cell names, with the indicated middle cells suppressed. A coefficient is the value of the operator on that window. Put
+\[
+ M=ab+xb+az,\qquad N=xb(a-f)+az(c-b),\qquad \delta=P-T .
+\]
+The three operators have the following complete expansion.
+\begin{equation}\label{polys}
+\renewcommand{\arraystretch}{1.15}
+\begin{array}{c|c|l|l}
+\text{middles}&C&D&E\\ \hline
+ k=0&xz-ab&xz(f-c)+ab(x-z)&xz(ab-fc)\\ \hline
+ y&xz+xb+az&xz(b+f-a-c)+xbf-zac&xz(ac+bf-cf)\\
+ w&-M&N+\delta M&-\delta N\\
+ y,w&0&az-xb&ab(x+z)-xbf-azc
+\end{array}
+\end{equation}
+The last three rows have $k>0$. At $k=1$ discard products containing $zP$ or $xT$ in the $w$ row. Indeed $P\HH y\VV T$, and selecting $z$ forces $y$ before the window while selecting $x$ forces it after. In both cases the discarded product would skip $y$ in an interval.
+
+\tagg{Checking the expansion}Start with the triples of Section~\ref{W6}. Adjoin one adjacent cell in every way for $D$ and two successive adjacent cells for $E$. Test convexity only at the final size. Remove duplicate sets. The attachment edges to include are
+\[
+ x\HH f,\quad c\VV z,\quad a\VV g,\quad d\HH b,\quad
+ F'\VV f,\quad c\HH h,\quad G'\HH g,\quad d\VV J'.
+\]
+Omit absent neighbours. At most two steps leave a triple, so by Section~\ref{W4} they never reach a second pair. The only extra edges in a long pair are its two jumps and the displayed string edges. For each candidate sum over its linear extensions. A word contributes to a content exactly when every descent is a cut of the content. Thus, writing digits for descent positions, the nonzero weights are
+\[
+\begin{array}{c|cc}
+ &+1&-1\\ \hline
+ C&1&2\\
+ D&1,\ 13&2,\ 12\\
+ E&14,\ 23&12,\ 24
+\end{array}
+\]
+For example, the short set $abxyz$ arises from both triples. Count it once. With labels increasing in the order $b,a,y,z,x$, its four extensions have descent sets $24,14,23,13$ and give $-1+1+1+0=1$ for $E$.
+For $k=1,2$ use the indicated full string. For $k\ge3$ the two radius-two neighbourhoods inside the string are disjoint with no edge between them. External paths through the endpoints are the same for every $k$. Directed paths in the string have length at most two, so no longer hidden interval affects convexity. Thus $k=3$ suffices for the last case. With all displayed neighbours present, the numbers of nonzero sets for $(C,D,E)$ are $(2,4,2)$ for $k=0$, $(6,16,11)$ for $k=1$ and $(6,18,15)$ for $k\ge2$. Neighbours omitted from an attachment are leaves of this local calculation, so discarding sets using them suffices.
+
+\tagg{Assignment convention}In each term assign pairs bijectively to slots. This follows from Section~\ref{W6}, even if one window contains several triples. The orders of pairs in the graph and of their assigned slots are independent. A window forces its unselected lower neighbours before it and its unselected upper neighbours after it. No window uses $g$ or $d$. The only extra attachment cells used are $f,c$, and then $x,z$, respectively, are also selected. At opposite ends of a connection selected cells are incomparable. For example $f$ and $b$ are maxima, and in an $x$ to $a$ connection $f$ cannot be in the last column at the allowed lengths. Similarly $c,a$ are minima, and in a $z$ to $b$ connection $c$ cannot be in the top row.
+
+Fix the selected sets and, for a long pair with one middle unselected, fix its side of the window. Remove selected cells and discard comparisons forced by their positions. Each remaining part sees at most the two slots at one attachment, possibly with a piece of string still joined at one or both ends. Indeed the sole possible joins when just one middle is selected are
+\[
+\begin{array}{c|cc}
+\text{selected}&\text{other before}&\text{other after}\\ \hline
+ y&a\HH w&w\VV b\\
+ w&x\VV y&y\HH z
+\end{array}
+\]
+Every remaining jump either fixes the side of an endpoint or is automatic. For example, selecting $xyb$ leaves the jump $a\HH z$ with $a$ forced before and $z$ after. The other case with both ends of a jump unselected has $x$ before and $b$ after. Thus all comparisons between distinct remaining parts have already been enforced. At a slot imposing no condition on a part, its strips multiply to the identity for each fixed initial and final ideal of that part. Restrictions from past or future windows are respected throughout by nesting of the ideals. This proves the cancellation of all unrelated strips.
+\section{Boundary calculations}\label{boundary}
+We compute only terms of a specified total degree in the independent slot letters $s$. A zero in a table means that the degree is strictly lower. The parameters $\lambda$ have degree zero. At each connection the entries at the two ends are multiplied. We justify this rule for the actual two operations on one diagram.
+
+\subsection{Cancellation with a marked cell}\label{W8}
+Take a connected skew diagram \(D\) with nonempty row intervals \([a_i,b_i]\), top to bottom, \(1\le i\le r\). Require that the northeast cell is still present immediately after the first strip of parameter \(s\). On completing the two strips and using \(W\) the value is
+\begin{equation}
+ M_D(s)=\sum_{j=0}^r(-1)^j s^{d_j}K_{D_j}(W),\qquad
+ d_0=0,\quad d_j=b_1-a_j+j\ (j>0).                              \label{eq:W4}
+\end{equation}
+Here \(D_j\) is what remains after the first \(j\) boundary rows. The removed intervals are the full top row and \([a_i,a_{i-1}]\) for \(2\le i\le j\). Use \(M_\varnothing=1\).
+
+\bp An ideal \(E\) removed by the two strips cannot contain a square. At least one of its bottom cells would be in the horizontal strip, forcing a vertical pair there. Hence \(E\) is on the northwest boundary. Within each connected part of \(E\), a cell with a right neighbour belongs to the horizontal strip, and one with an upper neighbour belongs to the vertical strip. The only free cell is the northeast end. Both choices there meet the strip and ideal conditions. Without a mark the choices cancel. With the northeast mark, a nonempty surviving segment ends there and has one vertical-strip cell per row. The ideal condition forces the displayed intervals.\ep
+
+\tagg{Use with later restrictions}The cancellation is valid for each fixed \(E\). Thus, when there is a later mark, one retains the actual remainder \(D_j\) for the later operation. Any earlier segment meeting a cell that must still be present is forbidden. The last term of \eqref{eq:W4} is
+\[
+                \mu(D)s^{n(D)},\qquad
+            \mu(D)=(-1)^{\row D} I_D,\quad \mu(\varnothing)=1 .
+\]
+All interior and skew functions below use \(W\). We take total degree in the slot parameters alone.
+
+\subsection{Ordinary endpoints}\label{W9}
+The letters $s,u,v$ at a given vertex denote its own slot and those of its outgoing $x,z$ heads when present. An earlier head means earlier in slot order. Trim each $a$-attachment by removing $a$ and each $b$-attachment by removing the top row. For a connection also remove $x$ or the first column at $z$ from the other end. Denote the results by $A_i^*,B_i^*$ and put
+\[
+ \alpha=\mu(A_i^*)s^{n(A_i^*)},\qquad
+ \beta=\mu(B_i^*)s^{n(B_i^*)}.
+\]
+The trims at $x,a$ each remove one singleton line. At $z,b$ they remove both a row and a column. Their costs add and the interiors are unchanged. Indeed at a connected $z$-end the row above the bottom singleton extends to the right. At a connected $b$-end the column left of the final singleton extends down. The length bounds in Section~\ref{W4} separate the trims. A remnant is connected unless empty.
+
+At exterior ends write $X^-=X_i-x$ and $Z^0=Z_i-\{z,c\}$. An exterior two-cell row at $x$ is called exceptional. Define
+\[
+ L=\begin{cases}
+ -s&x\text{ exceptional},\\
+ K_{X^-}&x\text{ otherwise exterior},\\
+ s/u&x\text{ linked to an earlier head},\\
+ 1&\text{otherwise},
+ \end{cases}
+ \qquad
+ R=\begin{cases}
+ sK_{Z^0}&z\text{ exterior},\\
+ v&z\text{ linked to an earlier head},\\
+ s&\text{otherwise}.
+ \end{cases}
+\]
+Write $-$ for retaining an endpoint before the window, $+$ for retaining it after. A selected endpoint is removed in the window. The last row below selects also $f$ or $c$.
+\begin{equation}\label{end}
+\begin{array}{c|cccc}
+   &a&b&x&z\\ \hline
+ \text{selected}&\alpha&s\beta&L&R\\
+ \text{retained}&s\alpha\ (-)&-s^2\beta\ (+)&sLA\ (-)&-sRB\ (+)\\
+ \text{selected with neighbour}&-&-&LF/s&RJ/s
+\end{array}
+\end{equation}
+The $x$-flag $\xi$ records whether the column of $f$ has height two. The $z$-flag $\zeta$ records whether the right neighbour $h$ of $c$ has an upper neighbour. Use the two halves of the next table independently, with $r=u/s,\ t=v/s$.
+\begin{equation}\label{flags}
+\begin{array}{c|cc|cc}
+ & A&F&B&J\\ \hline
+ \text{head later}&1&-\xi/r^2&t^2&1-(1-\zeta)/t\\
+ \text{head earlier}&r^2&-1+(1-\xi)/r&1&\zeta/t^2\\
+ \text{ordinary exterior}&1&0&0&1\\
+ \text{exceptional }x&0&-1&-&-
+\end{array}
+\end{equation}
+There are two exceptions to the degree of the last row of \eqref{end}. We call them increases. On an ordinary exterior $x$ with flag one, replace $F$ by $s^2 F_x$. On an exterior $z$ where $h$ exists but has no upper neighbour replace $J$ by $-sF_z$. Here
+\[
+ F_x=\frac{K_{X^--\{f,\text{cell above }f\}}}{K_{X^-}},
+ \qquad F_z=\frac{K_{Z^0-h}}{K_{Z^0}}.
+\]
+All such ratios are positive. At an exceptional $x$ the retained entry has first lower term $s h_1$, corresponding to $A=-h_1/s$. At an exterior $z$ the retained entry is $K_{Z_i}$, two powers lower.
+
+\tagg{Northeast preparation}At $a$, selection leaves $g$ marked after. Retention in the first strip does the same by strictness, with factor $s$. In a current diagram $D$ at $b$, selection takes $d$ in the first strip, leaving $sM_{D'}$ where $D'$ lacks the top row. Retention gives $M_D=K_D-s^2 M_{D'}$. This proves the first two columns when this is the last or only operation. When it is first, keep each residual in \eqref{eq:W4}. If a prior cut leaves just $b$, the two values are $1,h_1-s$ instead.
+
+\tagg{Southwest first or alone}At $x$, the upper neighbour of $f$ prevents $f$ from joining the first strip. The two basic choices remove $x$ with weights $1,s$. With no upper neighbour one has the exceptional row, giving $h_1-s,s h_1$. Selecting both $x,f$ there gives $1$. Otherwise the upper neighbour must be taken in the first strip, possible exactly at height two. It contributes $s$. The extra column removal costs $-1/u^2$ at the later head, or gives the stated $x$-increase on an exterior. For the shortest $x$ to $b$ connection the extra removal takes $d$ itself. The singleton $b$ then gives $1,h_1-u$ for selection and retention, with the same leading ratio.
+
+Selecting $z$ takes $c$ with factor $s$. Retaining $z$ after is automatic by $c\VV z$, so the two strips cancel. The full column instead of the trimmed one costs $-v^2$ at a later head. Selecting $z,c$ leaves $h$ marked after if present. This is automatic when $h$ has an upper neighbour. Otherwise $h$ is a singleton first column after the removal. The only extra surviving segment takes $h$ alone with weight $-s$, costing $1/v$ on the later side, or giving the $z$-increase. These extra trims preserve the interior. Their only overlap with the opposite preparation was the shortest connection just treated.
+
+\tagg{Southwest second}At $x$ the full earlier segment takes $x,f$, of relative weight $u$ against trimming $x$. Only retention allows this. Stopping immediately before their row costs $-1/u$ and leaves them isolated as a row. Selection of $x$ then gives $h_1-s$, and selecting both gives $1$. For the latter choice there is one further possible top term. Stop one row earlier and supply the cell above $f$ in the first strip at $s$. This reaches the bound only for a boundary row of length one, exactly when $\xi=0$, and gives $s/u^2$ before normalization. Earlier stops lose more than one power and the later operation supplies at most one. In particular $(-1/u+s/u^2)/(L/s)=-1+s/u$ in the case $\xi=0$.
+
+At $z$ neither basic choice permits earlier removal of $z$. Reaching $c$ leaves $z$ isolated, with relative weight $v$, then contributions $1,h_1-s$. Selecting $z,c$ requires a stop before the row of $c$, losing at least two more powers of $v$. Equality occurs exactly for $\zeta=1$. Then $h$ is exposed, the relative change from reaching $c$ is $-1/v^2$, and removing $h$ gives $-s$. A larger loss cannot be offset. This proves \eqref{end} and \eqref{flags}.
+
+\subsection{Summing the corners of a string}\label{joins}
+For $k>0$ set $h=h_1(W)$ and
+\[
+ Z=(-1)^kh^{k-1}s^{2k},\qquad U=A(1-A^k),\qquad V=B(B^k-1).
+\]
+First leave $P,T$ out of the window. When just one middle is selected, replace the indicated column of \eqref{end} by the following entry, which includes the string. In the last row only the string is counted.
+\begin{equation}\label{joined}
+\begin{array}{c|c|l}
+\text{selected and remaining side}&\text{end}&\text{contribution}\\ \hline
+ y,\ w\text{ before}&a&0\\
+ y,\ w\text{ after}&b&-h Zs^2\beta\\
+ w,\ y\text{ after}&z&-Zs^2 RV\\
+ w,\ y\text{ before}&x& Zs^2 LU\\
+ y,w&\text{none}& Z
+\end{array}
+\end{equation}
+
+\tagg{One square}Order the times in a slot of letter $r$ as $r^+$, window, $r^-$, of strip weights $r,-r$. Equal times allow horizontal edges at $r^+$ and vertical edges at $r^-$. The final alphabet $W$ follows all slots. Fix the times $i,j$ of consecutive diagonal cells $u_{d-1},u_d$. Write $\Gamma(i,j)$ for the product of the sums of available weights at $v_d$ and $t_d$. For two strip times the result is
+\begin{equation}\label{square}
+ \Gamma(i,j)=
+ \begin{cases}
+ rh & i=r^\pm,\ j\text{ in a later slot or }j=r^-,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed $v_d\HH u_{d-1}$ and $v_d\VV u_d$. The weights available at $v_d$ sum to $r$ in the first case and zero otherwise, since every complete pair of strips sums to zero. In the first case the weights at $t_d$ sum to $h$. With $*$ the selected time in slot $s$ we likewise have
+\[
+ \begin{array}{c|cc}
+ & i=r^\pm<* & i=r^\pm>*\\ \hline
+ \Gamma(*,i)&0&sh\\
+ \Gamma(i,*)&r(h-s)&s(h-r)
+ \end{array}
+ \qquad \Gamma(*,*)=s(h-s).
+\]
+If at least one time lies in $W$, each square has degree at most one, since the sum at $t_d$ then involves only $W$. A step from $W$ back to a strip has weight zero.
+
+\tagg{Which times survive}The degree bound on the string alone is $2k$ when $y$ is selected and $2k+1$ when only $w$ is selected. Count one power per free diagonal and per square, with one extra for a last step into $*$. In particular no free diagonal uses $W$ at the bound. The strip slots along the diagonal are nondecreasing. At any change of slot the first sign in the new slot cancels, since either sign gives the same incoming and outgoing factors at the bound, with opposite cell weights. Within a slot every step must land on its minus sign. Thus at the bound a surviving run uses one slot. We check the endpoint conditions below.
+
+When $y$ is selected, no path reaches a $w$ before it. For $w$ after it the edge $w\VV b$ permits both signs or neither in a later slot, even when $b$ is in that slot. Thus only the constant run $s^-$ remains, giving $(-s)^k(sh)^k=hZ$ times the retained $b$ entry. In fact this is exact for $b$ in a strip, since a path ending in a strip never enters $W$ and the cancellation uses only \eqref{square}. If both middles are selected the same run on the $k-1$ free diagonals gives $Z$ at the bound, including $k=1$ by $\Gamma(*,*)$.
+
+When only $w$ is selected the last leading factor is $-rs$ on either side of $*$. A run starting at $y=r^\pm$ therefore contributes $\pm Zs(r/s)^{2k}$. 
+\tagg{The last two corners}For a $w$-only window let $D_0,D_P,D_T$ denote the sum at the last square with neither corner selected, with $P$ selected, or with $T$ selected. At each fixed time $i$ of $u_{k-1}$,
+\[
+             D_0=sD_P+(h-s)D_T .
+\]
+If $i>\ast$, $P$ has total weight $s$ and only $P$ can join the window. If $i<\ast$, $T$ has total weight $h-s$ and only $T$ can join it. Thus $s(D_P-D_T)=D_0-hD_T$. The last term loses a power at the bound, since the remaining free corner has degree at most one. This proves the replacement $s(P-T)\mapsto1$ even when one placement is impossible.
+
+For $y$ before, $x\VV y$ requires $x$ in an earlier head slot $u$. The two possible starts are $u^-,s^+$, giving $Zs(1-A^k)$. For $y$ after and $z$ in a later head slot $v$, the edge $y\HH z$ permits $s^-,v^+$, giving $Zs(B^k-1)$. In either case the allowed $y$ times are the same for both signs of the endpoint, even below the bound. At the current slot $x=s^+$ or $z=s^-$ would leave no time for $y$ on the required side. For $x$ already taken, or $z$ still required later, the local strips on the attachment cancel at each fixed remainder. In the latter case $z$ is maximal, so omitting it does not restrict any other addition. At the head the top term removes the full boundary, including that endpoint. Relative to its trimmed value this gives $u$ at $x$ or $-v^2$ at $z$, as in Section~\ref{W9}. These products give \eqref{joined}.
+
+\tagg{Simultaneous bounds}To see why no lower string term can be promoted, let $n$ be the connection length and $d$ the number of its cells selected in the two windows. Its ordinary bound is $n-d$ by \eqref{end}. Requiring $x$ or $z$ in the head strips leaves this bound unchanged, as just seen. If the joined $z$ lies in $W$, fix its letter. The local strips still cancel and the head cannot remove the whole boundary, losing at least one power. At an exterior $z$ the attachment then has degree zero, two powers below $sR$.
+
+The only error to consider at a joined $b$ has $b$ in $W$. Fix its letter as well. The head strips are now unmarked. If a joined $x$ or $z$ must use them, their sum is zero for each fixed nonempty removal. Otherwise they cancel to the identity. The southwest operation alone removes at most one cell outside its window after cancellation, by the southwest-first calculation in Section~\ref{W9}. Its degree is thus below $n-d\ge2$. For an exterior $b$ only the identity remains. Fixing a final letter at a maximal cell affects only the completion for each fixed remainder. These arguments apply also when both strings are present.
+\section{One local factor per pair}\label{local}
+
+For the slot assigned to the current pair put $p=1-\lambda$, $q=1+\lambda$. Thus the central coefficients in \eqref{slot} are $5=p+q+3$, $4-\lambda=p+3$ and $3$, with the powers of $s$ understood. Use the normalizations
+\[
+ G_{\rm short}=-\alpha\beta LR s^3,\qquad
+ G_{\rm long}=\alpha\beta LR Zs^4 .
+\]
+Write $G$ for the applicable one. Its degree is the baseline. Each degree is independent of the assignment, since $\deg L$ is one at an exceptional end and zero otherwise, and $\deg R=1$.
+
+\subsection{Short pairs and long nonsinks}
+In the absence of increases the normalized terms at baseline are
+\begin{align}
+ S&=5(1-AB)+(p+3)(A+B+F-J)-3(1+FJ),\label{short}\\
+ L_k&=U[q(1+B)-p(1+J)]+V[q(1+A)-p(1-F)]\notag\\
+    &\qquad +p(B-A)+3(AJ+BF).\label{long}
+\end{align}
+Here \eqref{short} includes short sinks. A sink means no outgoing connection. The changes for increases are as follows. An entry of change $d$ is normalized by $s^d G$.
+\begin{equation}\label{inc}
+\begin{array}{c|c|c|c}
+ & d &\text{short}&\text{long nonsink}\\ \hline
+ x\ \text{only}&2& F_x(p+3-3J)&F_x(pV+3B)\\
+ z\ \text{only}&1& F_z(p+3+3F)&F_z(pU-3A)\\
+ \text{both}&3&3F_x F_z&\text{impossible}
+\end{array}
+\end{equation}
+
+\tagg{Calculation}For a short pair substitution from \eqref{end} into \eqref{polys} gives in order $1-AB,\ A+B+F-J,\ -1-FJ$. For $k>0$ the $y$ row loses a power by \eqref{joined}. The $w$ row reduces by Section~\ref{joins} to
+\[
+ -5M+(p+3)s(N+\delta M)-3s^2\delta N
+ \ \longmapsto\ -qM+p sN .
+\]
+With $y$ before we must drop $x$, leaving $-qa(b+z)+p saz(c-b)$. With $y$ after we must drop $z$, leaving $-qb(a+x)+p sxb(a-f)$. Substitution gives the $U$ and $V$ terms of \eqref{long}, respectively. With both middles selected, $sD$ and $s^2E$ give $B-A$ and $A-B+AJ+BF$. This proves \eqref{long}. Taking the highest terms in $F,J$ gives \eqref{inc}. A nonsink has at most one increase.
+
+\subsection{Long sinks}
+At a long sink the changes from $\deg G_{\rm long}$ and the entries are
+\begin{equation}\label{sinks}
+\begin{array}{l|r|l}
+ \text{case}& d&\text{entry}\\ \hline
+ \text{both increases}&2&-3 h_1 F_xF_z\\
+ x\text{ increase only}&1&-p h_1 F_x\\
+ z\text{ increase only, ordinary }x&1&-3 F_z\\
+ z\text{ increase only, exceptional }x&0&(6-p)h_1 F_z\\
+ \text{neither, ordinary }x&0&3-p\\
+ \text{neither, exceptional }x&-1&(3p-q-3)h_1
+\end{array}
+\end{equation}
+The $w$-only row with $y$ before is impossible. The other $w$-only row loses at least two powers before an $x$-increase, and has no $J$. It never attains the indicated degrees. In the both-selected row use
+\[
+                p(B-A)+3(AJ+BF).
+\]
+Here $B$ loses two powers. At exceptional $x$ the first term of $A$ is $-h_1/s$. For the $y$-only row \eqref{end} and \eqref{joined} give, at the first relevant degrees,
+\[
+ -\frac{h_1}{s}
+ \left[5(1+A)+(p+3)(-1+F-(1+A)J)+3J(1-F)\right].
+\]
+Indeed only $xyz,ayz$ and extensions with $w$ after can contribute. The five-cell terms are $acxyz,cfxyz$. Every omitted endpoint factor is of lower degree in that individual product. Substitute $F=-1$ at exceptional $x$ and $F=0$ at ordinary $x$ without increase. Use $J=1$ without a $z$-increase and the replacements from Section~\ref{W9} otherwise. For instance when only $z$ increases and $x$ is exceptional the two rows give $3h_1 F_z$ and $(3-p)h_1F_z$. This gives \eqref{sinks}.
+
+\subsection{The simultaneous degree}
+Let $\mathcal D$ be the sum over pairs of $\deg G+d$, with $d=0$ for \eqref{short} and \eqref{long}. For each assignment the contribution has degree at most $\mathcal D$. Its part in that degree is
+\begin{equation}\label{product}
+                   \prod_i (G_i s_i^{d_i} T_i),
+\end{equation}
+where each $T_i$ is the corresponding entry of \eqref{short}, \eqref{long}, \eqref{inc} or \eqref{sinks}. Indeed after fixing the windows and sides, Section~\ref{boundary} gives the products at both ends of every connection. Sections~\ref{window} and~\ref{joins} ensure that the sums over choices at different vertices can then be taken separately. The nominal degree counts both ends of each connection with the trims of Section~\ref{W9}, so a loss at any cut cannot be made up at another one. At $s_i=1$ the product $\Phi=\prod_i G_i|_{s=1}$ is nonzero and independent of the assignment.
+\section{A nonzero coefficient}\label{finalstep}
+We sum over slot orders with rational weights. After cancellation we will extract a single coefficient in the tag variables.
+
+\begin{lemma}[Insertion in label order]\label{lem:law}
+Number the vertices so every edge goes from a smaller to a larger index. Put $I_{ij}(\rho)=\ind_{\{i\text{ before }j\}}$ in an arbitrary order $\rho$. For distinct nonzero $w_i$ set
+\[
+ P_{ij}=\frac{w_i}{w_i-w_j},\qquad
+ c(\rho)=\prod_{a=1}^{m-1}P_{\rho_a\rho_{a+1}}.
+\]
+If each $F_i$ is affine in the entries of its row $(I_{ij})_{j>i}$, then
+\begin{equation}\label{eq:law}
+           \sum_\rho c(\rho)\prod_i F_i(I)
+                      =\prod_i F_i(P).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix the order of $2,\ldots,m$. Only $F_1$ sees the insertion of $1$. Between consecutive $a,b$ the weight ratio is
+\[
+          P_{a1}P_{1b}/P_{ab}=P_{a1}-P_{b1}.
+\]
+At the beginning it is $1-P_{a1}$ with $a$ first, and at the end it is $P_{b1}$ with $b$ last. The ratios sum to one by telescoping. Those before $j$ sum to $1-P_{j1}=P_{1j}$. Thus summing over insertions replaces $F_1(I)$ by $F_1(P)$. Induct on the remaining order, starting with the trivial one-vertex case.
+\end{proof}
+
+\begin{theorem}\label{thm:full}
+Every nonempty paired configuration of Section~\ref{model} satisfying the length bounds of Section~\ref{W4} has nonsymmetric enumerator.
+\end{theorem}
+\begin{proof}
+Suppose $K_P$ is symmetric. Give the $m$ tags independent variables $\lambda_i$. For each order of these tags use \eqref{slot} in that order. First retain degree $\mathcal D$ in the independent letters $s_i$ and only then set $s_i=1+\varepsilon\lambda_i$. The central multipliers $5,4-\lambda_i,3$ do not vary with $\varepsilon$.
+
+\tagg{Zeros at equal letters}Call a vertex active if its entry $T_i$ vanishes identically at $\varepsilon=0$. The following ordered pairs are the values of \eqref{short} and \eqref{long} at $\varepsilon=\lambda_i=0$, in that order. A dash refers to a long sink, covered by \eqref{sinks}. Use the table only without increases.
+\begin{equation}\label{zeros}
+\begin{array}{c|ccc}
+&z\text{ linked},\ \zeta=1&z\text{ linked},\ \zeta=0&z\text{ exterior}\\ \hline
+ x\text{ linked},\ \xi=1&(0,0)&(1,-3)&(1,2)\\
+ x\text{ linked},\ \xi=0&(1,3)&(5,0)&(2,2)\\
+ x\text{ ordinary exterior}&(1,3)&(5,0)&(2,-)\\
+ x\text{ exceptional}&(1,-2)&(2,-2)&(-3,-)
+\end{array}
+\end{equation}
+All the zeros displayed persist for every $\lambda_i$ by substitution. All entries in \eqref{inc} and \eqref{sinks} are nonzero at the origin. Thus active short vertices have both flags one. Active long vertices have type $11$ or $00$, the latter allowing an ordinary exterior $x$ and a linked $z$ of flag zero.
+
+\tagg{A row of comparisons at each vertex}Let $h$ count all active vertices. In $[\varepsilon^h]$ of \eqref{product}, active vertices use their first derivatives and all other factors use constant terms. In particular $\prod G_i s_i^{d_i}$ supplies $\Phi$ independent of order. For a fixed assignment of vertices to tags write $\lambda_i$ for the variable received by vertex $i$. Each derivative is a sum over outgoing edges $i\to j$ of terms depending only on $\lambda_i,\lambda_j$ and $I_{ij}=\ind_{\{i\text{ before }j\}}$. Indeed only the ratios at outgoing edges change in \eqref{flags}.
+
+Multiply the identity for each tag order by the weight of Lemma~\ref{lem:law}, using
+\[
+ w_i=\frac{1-\lambda_i}{1+\lambda_i}.
+\]
+Sum the identities and regroup by bijections of vertices to tags. For each order such a bijection is exactly one assignment to its physical slots. Only the total sum over bijections is forced to vanish.
+
+For each fixed bijection the first derivative at $i$ is affine in its row of comparisons. The chain rule gives a sum of single-edge terms, even when the two heads coincide. Thus \eqref{eq:law} replaces all $I_{ij}$ by $P_{ij}$ at once. No independence of comparisons is assumed.
+
+\tagg{Computing the averaged derivatives}
+For an edge let $a=\lambda_i,\ b=\lambda_j$ and write $X_{ij}=(1-a)(1+b)$, $Y_{ij}=(1+a)(1-b)$. Then
+\[
+ 2(b-a)P_{ij}=X_{ij},\qquad 2(b-a)(1-P_{ij})=-Y_{ij}.
+\]
+A dot denotes the derivative at $\varepsilon=0$ after this replacement. Differentiating \eqref{flags} gives
+\[
+\begin{array}{c|cc}
+ &\dot A&\dot F\\\hline
+ x\text{ edge}&-Y_x&\xi X_x+(1-\xi)Y_x/2
+\end{array}
+\qquad
+\begin{array}{c|cc}
+ &\dot B&\dot J\\\hline
+ z\text{ edge}&X_z&\zeta Y_z+(1-\zeta)X_z/2 .
+\end{array}
+\]
+Subscripts refer to the corresponding edge. An absent edge has zero derivatives. All denominators involving different tags have disappeared. For instance, with $\xi=1$ the change of $F$ is $2(b-a)I_{ij}$ before averaging. With $\xi=0$ it is $-(b-a)(1-I_{ij})$.
+
+At an active short vertex $A=B=J=1$ and $F=-1$ at equal letters. Equation~\eqref{short} gives
+\begin{align}
+ \dot S&=p(X_x-Y_z)+q(Y_x-X_z)\notag\\
+       &=4\lambda_i\big(\lambda_i-\lambda_{j_x(i)}\big),\label{selector}
+\end{align}
+where $j_x(i)$ is its $x$-head. The $z$-head has cancelled. This is the reason for the particular multiplier $4-\lambda_i$ in \eqref{slot}.
+
+At an active long vertex only the value of its averaged derivative at all $\lambda=0$ is needed. There $p=q=1$, $X=Y=1$ on each edge, and $\dot U=-k\dot A,\ \dot V=k\dot B$. From \eqref{long} we get
+\begin{equation}\label{positive}
+ \dot L_k\big|_{\lambda=0}=
+ \begin{cases}
+ 2&\text{type }11,\\
+ (k+5/2)(1+\ind_{\{x\text{ linked}\}})&\text{type }00 .
+ \end{cases}
+\end{equation}
+In type $11$ the coefficients of $\dot U,\dot V$ vanish, and the derivative of $AJ+BF$ is zero. In type $00$ the two coefficients are one and the last term contributes $3/2$ per present edge.
+
+\tagg{One coefficient}Write $\mathcal S,\mathcal L$ for the active short and long vertices and $r=|\mathcal S|$. Let $F$ be the weighted sum of the degree-$\mathcal D$, $\varepsilon^h$ terms. Symmetry gives $F=0$. By \eqref{selector} its homogeneous part of tag degree $2r$ is
+\[
+ 4^r\Phi\, C_0\sum_{\sigma}\prod_{i\in\mathcal S}
+  \lambda_{\sigma(i)}(\lambda_{\sigma(i)}-\lambda_{\sigma(j_x(i))}),
+ \qquad
+ C_0=\prod_{i\in\mathcal L}\dot L_{k_i}(0)
+      \prod_{i\notin\mathcal S\cup\mathcal L}T_i(0)\ne0 ,
+\]
+where $0$ sets all parameters $\lambda,\varepsilon$ to zero and $\sigma$ ranges over bijections to tags. Here $\dot L_{k_i}$ denotes the averaged derivative at $i$. Indeed each short derivative already has degree two.
+
+If any factor chooses its head, the first such vertex in graph order has exponent one on its own tag. Only earlier short factors could supply that tag, and they all chose their own. Thus only the squares contribute to
+\begin{equation}\label{coef}
+ [\lambda_1^2\cdots\lambda_r^2]F
+       =4^r r!(m-r)!\,\Phi\,C_0\ne0,
+\end{equation}
+since exactly $r!(m-r)!$ bijections send $\mathcal S$ onto the first $r$ tags. This includes the constant coefficient when $r=0$ and contradicts symmetry.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+A smallest counterexample would be reduced with $N_A=N_B>0$ by Section~\ref{layer}. The structure theorem of Section~\ref{model} and the bounds in Section~\ref{W4} put it under Theorem~\ref{thm:full}, a contradiction. Sufficiency follows by multiplying the skew Schur functions.
+\end{proof}
+
+
+\clearpage\appendix
+\section{The two projections and the strip comparison}\label{projection}
+
+This appendix and the next two prove the structure theorem.
+All three start with the conclusions of Section~\ref{layer}.
+The letters $R,S$ again denote the projections in Section~\ref{L3}. They are unrelated to the names of connection
+types in the main text.
+
+\subsection{From covers to skew components}\label{Q1}
+The matched edges of each type partition the vertices into chains, including singletons. All other covers are jumps from minimal to maximal vertices. Both matched chains incident to a jump, of its own type, have at least three vertices. Indeed the jump skips a layer when seen from either end, since a cover across consecutive layers would have been matched. Every mixed two-step path closes to a square or is one of the following convex turns.
+\[
+           A:\quad x\VV y\HH z,\qquad B:\quad a\HH w\VV b.
+\]
+There are \(m>0\) of each. Each start is minimal and each end maximal. Each middle has the four matched incidences. No jump occurs on a two-step path. A shared start means \(x=a\) for two opposite turns and a shared end means \(z=b\). These are the only ways two starts or two ends can coincide. We say that two turns have a common middle when \(y=w\).
+
+Write \(Q\) for the order obtained by deleting all jumps and both edges of every turn displayed above. Its components are skew shapes. To verify this, observe that no edge of a convex turn belongs to a commuting square. For the first edge, minimality of its source forces any such square to begin there. The next step through the middle is unique and would close the turn. The last edge is dual. Jumps occur on no two-step path. Thus all remaining turns retain their squares, and all remaining covers of a given type lie on disjoint matched chains. Deleting covers and taking the transitive closure of the remaining edges introduces no new covers. Apply Malvenuto's criterion. The cells \(x,z\) are southwest corners and \(a,b\) northeast corners in \(Q\). A shared endpoint becomes isolated. A distinct \(y\) is a northeast corner with left and lower neighbours, and a distinct \(w\) a southwest corner with upper and right neighbours. A common middle becomes isolated. In any one component of \(Q\), every cell can be reached from its southwest corner and can reach its northeast corner by following increasing labels, right or up.
+
+\tagg{Symmetric functions}We work over \(\mathbb Q\) with independent alphabets. We use the irreducibility of \(K_C\) for a connected skew shape \(C\) and recovery of the sorted row and column lengths from its function, by \cite[Corollary~6.3]{RSvW} with the correction \cite[Theorem~1]{BRvW} and Gauss's lemma, and the following leading-content argument, respectively. The lexicographically largest content is the conjugate of the sorted column lengths and occurs once, by putting \(1,2,\ldots\) down each column. Transposition recovers the row lengths as well. Write \(h_j,e_j,p_j\) for the complete, elementary and power-sum symmetric functions, with \(h_0=e_0=1\). The maximum exponent in one ordinary letter is the number of columns. Its coefficient is the enumerator after deleting all column bottoms when that letter is last. For one odd letter, meaning a one-letter specialization after transposition, the corresponding operation deletes the right ends of rows. We write \(\rp,\cp\) for the two counts.
+We will also use a determinant observation. For a connected
+nonempty diagram \(D\), the top right entry of its Jacobi--Trudi
+matrix is the unique occurrence of \(h_{n(D)}\), where
+\(n(D)=\rp D+\cp D-1\). Its minor is the skew function \(I_D\)
+of the cells having a northwest diagonal neighbour. In fact, writing
+\(D=\lambda/\nu\) with \(r\) nonempty rows and \(\nu_r=0\),
+the minor is indexed by
+\((\lambda_2-1,\ldots,\lambda_r-1)/(\nu_1,\ldots,\nu_{r-1})\).
+Consecutive row overlap gives a valid shape. Thus
+\begin{equation}
+[h_{n(D)}]K_D=(-1)^{r-1}I_D .\label{eq:Qjt}
+\end{equation}
+In particular \(n(D)\) is the largest complete-function index
+appearing in \(K_D\). For disconnected diagrams take the maximum
+over the components.
+
+\subsection{Edges of the two projections}\label{Q2}
+Return to the indices of Section~\ref{L3}. The edges common to $R,S$ give the skew pieces of a diagram $T$. The vertical edges agree. In fact any vertical cover with lower endpoint in $R$ or with upper endpoint in $S$ is matched by Lemma 3. In either projection a vertical edge means precisely that $q_i=p_j$ for the two successive indices. The extra edges are
+\[
+ \begin{array}{c|c|c|c}
+     &\text{edge}&\text{source index}&\text{target index}\\ \hline
+   R\ (A)& u\HH z_0 & (x,y)&(\cdot,z)\\
+   S\ (B)& a_0\HH v &(a,\cdot)&(w,b)
+ \end{array}
+\]
+Dots denote the matched neighbours. Each extra edge joins a singleton top row on the left to a singleton bottom row on the right, joining different pieces of \(T\). All such sources and targets are minimal and maximal, respectively, in their own projection. The \(u\)'s are minimal in both projections and the \(v\)'s maximal in both. Let \(l,p,q,d\) be the column lengths in \(T\) at \(u,z_0,a_0,v\), respectively, using a turn subscript when needed. We have \(l,d\ge2\).
+
+\tagg{Why the extra edges are bridges}
+A horizontal edge of \(R\) comes from a \(VH\) path. It is also
+in \(S\) exactly when that path lies in a square. The reverse argument
+applies to \(S\). For an \(A\)-edge the source \(u\) is minimal
+in \(S\) because \(x\) is minimal. An incoming horizontal edge
+at \(u\) in \(R\) would either give a predecessor of \(x\) by a
+square, or an extra edge ending at the nonmaximal \(y\).
+There is no vertical predecessor in \(R\). Its target is maximal
+because \(z\) is. The dual argument gives the facts for \(B\).
+In either diagram the left column begins and the right column ends
+at the row of the extra edge. Thus no other edge crosses this cut,
+and removing the bridges gives the common skew pieces.
+
+Consider the arrow $i\to j$ of a vertical jump. Its source is minimal also in \(R\). In fact the source has a vertical successor in \(T\), so it cannot be a target of an extra edge, and a common incoming edge would contradict minimality of \(p_i\). Dually its target is maximal in both orders. Both columns have length at least two. Neither $i\le_R j$ nor $i\le_S j$ is possible, since either comparison would put $q_i$ or $p_j$ strictly between the endpoints of the jump.
+
+In \eqref{eq:Q1} we may compare the two expansions at every prefix degree. Order reversal with reversed labels exchanges $R$ and the dual of $S$. Complementing labels interchanges the cover types.
+
+\subsection{A coefficient one below the highest power}\label{Q3}
+Specialize \(X\) to an odd letter \(t\). A prefix now contributes \(t^{|J|}\) exactly when it is a vertical strip, that is, no row is used twice. This is called the strip test. For an \(R\)-ideal on the left of \eqref{eq:Q1}, membership in the strip ideals of \(S\) amounts to avoiding every horizontal target in \(S\), since the vertical edges agree. For the right side, avoid every horizontal target in \(R\).
+
+Delete the bottom of every column from \(R\) to form \(D\). The same \(D\) results from \(S\), since every extra target is a column bottom. Write \(c=\cp(R)\). Put \(Y=Z+\eta\) with \(\eta\) an ordinary last letter. Take the difference in \eqref{eq:Q1} at \(\eta^{c-1}\).
+
+Prefixes using no column bottom have identical terms on the two sides, including their subleading terms. Those using two or more column bottoms cannot contribute. The other prefixes are \(J=J_0\cup\{j\}\), with \(J_0\) a vertical strip ideal of \(D\) and \(j\) one column bottom. The only possible changes are at southwest corners of \(T\), since a common horizontal predecessor prevents selection on either side. Write \(\Gamma_j\) for the column above \(j\) in \(D\), possibly empty, and \(L_j\) for the set of arrow sources into \(j\).
+
+\boxx{After dropping the common factor \(t\), each gain or loss has weight
+\[
+                    t^{|J_0|}K_{D-J_0}(Z).
+\]
+For each \(J_0\) count the following events, always requiring \(\Gamma_j\subseteq J_0\).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A gain at an unshared \(A\)-end \(j=z_0\) requires \(u\in J_0\) and \(L_j\subseteq J_0\).
+\item A loss at an unshared \(B\)-end \(j=v\) is automatic.
+\item A loss at any other southwest corner outside both target sets requires \(L_j\not\subseteq J_0\).
+\end{itemize}
+The sum of gains equals the sum of losses.}
+
+Indeed a shared end is forbidden on both sides. In the other cases the list gives precisely the incoming conditions. Once \(j\) is used, all other column bottoms must receive \(\eta\), leaving \(D-J_0\). The lists of arrow sources impose simultaneous requirements, even when there are several arrows into the same target.
+
+\subsection{A second highest power forces singleton columns}\label{Q4}
+Let \(E\) be \(D\) with the rightmost cell of each row removed. In the comparison in Section~\ref{Q3} set \(Z=W+\bar\xi\), with \(\bar\xi\) an odd last letter, and take the coefficient of \(\xi^{\rp(D)-1}\). Each event uses at least one rightmost cell of \(D\).
+
+For a gain, \(u\) is such a cell because its horizontal successor \(z_0\) has gone. If \(p>1\), the last cell of \(\Gamma_{z_0}\) is a second such cell. Indeed \(z_0\) ends a singleton bottom row of its \(T\)-piece, so every cell to the right in the preceding row was a column bottom. The two cells are in different pieces of $T$. Only \(p=1\) can contribute. Then there is no arrow into \(z_0\), and only \(u\) is required.
+
+For an unshared \(v\), the cells of \(\Gamma_v\) except the last one all have right neighbours in \(D\). Here is the geometric reason. If \(w\) is a common middle then \(d=2\), which suffices. Otherwise \(w\) is the southwest corner of its component of \(Q\) with a right neighbour. All cells above \(w\) in its column have right neighbours. There is no additional matched vertical edge entering the top of this column from outside \(Q\), since such an edge would enter a northeast middle and this is not the rightmost column. The vertical edges above \(w\) therefore all have squares on the right. In \(T\) the indices above \(v\) have right neighbours. Deleting column bottoms removes just the last of those neighbours. For an ordinary arrow loss at a southwest corner the last cell of its nonempty \(\Gamma_j\) is again rightmost in \(D\), by maximality of \(j\).
+
+Finally take \(t^{\rp(E)+1}\) in this comparison. Only one rightmost cell of $D$ may lie in $J_0$, since every such cell exhausts its row. All other selected cells must be the leftmost cells of $E$, one per nonempty row of $E$. A gain with \(p=1\) and every loss at an unshared \(v\) each contribute once, with the same nonzero residual function. The singled-out cell is a singleton row of \(D\), and any required predecessors are first-column cells. Filling the remaining right ends by \(\bar\xi\) leaves precisely \(E\) minus its leftmost cells. Other losses are nonnegative.
+
+There are equally many unshared ends of the two types. Thus every unshared \(A\)-end has \(p=1\), and equality leaves no further loss here. In particular, for an ordinary southwest arrow target in a column of height two, \emph{all} its sources must belong to \(E\), since they are minimal and none is the cell directly above the target. Dually every unshared \(B\)-start has \(q=1\).
+
+\subsection{The comparison in degree two}\label{Q5}
+The unshared \(A\)-ends now correspond exactly to singleton components of \(T\) consumed when forming \(R\). A shared end has \(p=d\ge2\), and no \(u\) lies in a singleton. The analogous statement for \(S\) concerns unshared \(B\)-starts. Equality \(K_R=K_S\) and the multiplicity of the irreducible \(p_1\) imply that the two counts agree. Write \(r\) for the number of unshared starts of each type, also the number of unshared ends of each type.
+
+If \(r=0\), take \eqref{eq:Q1} at the smallest size of a principal ideal in \(R\) of an extra target. All such ideals of that size are excluded by the corresponding \(S\)-edges. Indeed \(\dn_R z_0\) consists of the column of \(z_0\) and \(u\). At a shared end \(a_0\ne u\) by convexity, and \(a_0\) cannot be in that column, since it would give a vertical path from \(a\) to \(w\) contrary to \(a\HH w\). Here $a_0$ denotes the source of the $S$-edge into this same target. No gain is possible without an extra target, so equality fails. Hence \(r>0\).
+
+In \(X\)-degree two of \eqref{eq:Q1}, every unshared \(A\)-end gives a gain at the pair \(P=\{u,z_0\}\) with prefix difference \(e_2(X)\). Each loss is at a column \(D_0\) of height two ending either in an unshared \(v\) or in an ordinary southwest arrow target. Here and below \emph{ordinary} excludes both extra target sets. Such a column is excluded by the edge from \(a_0\) or by an arrow. The former source cannot lie in the column, by the preceding vertical-path argument. Shared targets require at least three cells. Cancelling \(e_2(X)\) gives
+\begin{equation}
+\sum_P K_{R-P}=\sum_{D_0}K_{R-D_0}.               \label{eq:Q2}
+\end{equation}
+
+All terms on the right have identical column multisets. Every positive deletion removes a singleton column and shortens one of height \(l\ge2\). If \(l>2\), its residual has the same number of columns and more columns of height at least two than on the right. This contradicts the greatest contents in \eqref{eq:Q2}. Thus every such \(l=2\). By leading coefficients there are \(r\) losses.
+
+Each positive deletion removes one row of length two. A negative deletion removes a singleton row and shortens the row immediately above it. That row has length exactly two. Indeed a greater length gives a larger leading content after transposition, and a smaller one would lower the number of leading terms. Dually every \(B\) with unshared start has \(d=2\).
+
+\subsection{A local account of degree three}\label{Q6}
+Put \(f=\#\{\text{ordinary columns }D_0\text{ in \eqref{eq:Q2}}\}\). Thus \(r-f\) unshared \(B\)-ends have \(d=2\). We shall prove \(f=0\) without assuming anything about shared starts.
+
+\tagg{Subtracting the one-cell extensions}For two prefix rules on $R$-ideals write $\Delta_I(X)$ for their difference at $I$, zero weights being allowed. Whenever $\sum_{|I|=d}\Delta_I(X)K_{R-I}(Y)=0$, one may replace the next differences by
+\begin{equation}\label{extend}
+ \Delta_J(X)-h_1(X)\sum_{\substack{I\subset J\\|I|=d}}\Delta_I(X)
+ \qquad (|J|=d+1)
+\end{equation}
+without changing their sum against $K_{R-J}(Y)$. Indeed put a new first letter before $Y$ and take its linear coefficient. Its cell ranges over the minimal elements of $R-I$. We use this in degrees two and three.
+
+Apply \eqref{extend} at $d=2$ to the left side of \eqref{eq:Q1} minus the ordinary coproduct. At $s_{21}(X)$ it subtracts $+1$ for each contained $P$ and $-1$ for each contained $D_0$, since $[s_{21}]e_2h_1=1$.
+
+\tagg{The corrections}A positive correction is obtained when \(D_0\) and one more cell \(i\) together become admissible in \eqref{eq:Q1}. For an unshared \(v\) this requires \(i=a_0\), minimal in \(R\), with no arrow into \(v\). An arrow from $a_0$ itself would violate the cover condition by $a<w<b$. For an ordinary target it requires exactly one arrow into it and \(i\) its source. In both cases the extra cell is independent of the column in \(R\).
+
+The negative corrections have the following two forms.
+\begin{itemize}
+\item The union of a \(P\) and a \(D_0\) at a common middle. These three cells are an entire component of \(R\), of shape \((2,1)\).
+\item An excluded three-cell principal ideal of hook shape with a maximal generator. This includes every shared end with \(d=2\), and any other such hook excluded by an arrow. Count the ideal just once.
+\end{itemize}
+All corrections have magnitude one.
+
+\tagg{Verification}With \(P\) and an independent cell the horizontal pair is separated in \(S\). The change from \(h_2 h_1\) to \(h_1^3\) gives \(+1\). Such an extra minimal cell cannot itself be a target of an arrow or a \(B\)-edge, since those need a vertical predecessor. The only possible dependent addition is the vertical successor of \(u\). It needs another predecessor from a square unless the middle is common. At a common middle it is \(v\), and the triple is excluded. Here \(a_0\) is outside the triple, since \(a\VV z\) would contradict \(a<w<z\). The two provisional assignments cancel, leaving the correction \(-1\).
+
+With \(D_0\), a dependent addition can only be the right neighbour of its top cell. It cannot supply a missing source. For a common horizontal edge that neighbour is not minimal in \(S\), and for an extra edge this is the preceding common-middle case. The excluded prefix in \(R\) gives \(s_{21}\). An independent addition gives \(e_2 h_1\) in \(R\), and has coefficient one at \(s_{21}\) also in \(S\) if admitted. Without either pair, a change requires a three-cell principal ideal at a target. A column has zero \(s_{21}\)-coefficient. Any remaining extra target is shared, hence excluded. This proves the list.
+
+\subsection{The southeast boundary}\label{Q7}
+We need a way to distinguish the corrections without assuming the exterior pieces have different skew functions. For a diagram \(F\), use a final ordinary letter of weight \(\alpha\) followed by an odd letter of weight \(\beta\). The maximum total degree in these letters is the number of cells of \(F\) without a southeast diagonal neighbour. They form the southeast boundary, a ribbon in each connected component. A square cannot be filled by the two letters, and an upper filter containing a northwest cell of a square would contain that square.
+
+For a connected component with \(h\) rows and \(k\) columns the contribution at maximum degree is
+\begin{equation}
+(\alpha+\beta)\alpha^{k-1}\beta^{h-1}\,K_{\rm interior}.
+                                                                    \label{eq:Q3}
+\end{equation}
+Indeed every cell with a right neighbour on the boundary must take the ordinary letter and each with an upper neighbour there the odd letter. Only the northeast cell is free. The remaining cells form the interior. Under deletion of an ideal the remaining boundary cells do not change their status, since all their southeast neighbours, if present, remain. Formula \eqref{eq:Q3} is multiplicative on components.
+
+The remaining shape in \eqref{eq:Q3} consists of the cells having a southeast diagonal neighbour. It translates to the interior used in \eqref{eq:Qjt}. Each negative triple in Section~\ref{Q6} is on the boundary. This includes the two predecessors of a maximal hook generator, since a southeast neighbour there would contradict maximality. A recovered ordinary \(D_0\), in contrast, has its source \(i\) in \(E\) by Section~\ref{Q4}. Thus \(i\) has a right neighbour in \(D\), giving a southeast neighbour in \(R\). This correction removes only two boundary cells. Its larger leading degree cannot be cancelled, as all terms of that degree are positive on positive weights. Hence no such recovery occurs.
+
+For the remaining corrections divide the highest-degree equation by the leading expression for \(R\) and multiply by \(\alpha\beta\). Removing \(D_0\) alone removes a terminal pair of boundary cells, costing one row and one column and leaving its component nonempty. Its factor is \(1/(\alpha\beta)\). A recovered \(v\) has its \(i=a_0\) either an isolated singleton, or a shared start \(u\) with both right and lower neighbours. When the start is unshared, the only alternative to an isolated singleton is that it is already an extra target in \(R\), in which case it is not available for recovery.
+
+Consequently a recovery gives respectively \(1/(\alpha+\beta)\) or \((\alpha+\beta)/(\alpha\beta)\) after normalization. In the latter case the source splits its boundary ribbon, since the two neighbours survive. The source and the removed pair are independent, so the same count applies if they are in the same component.
+
+\subsection{No jump changes the strip test}\label{Q8}
+On the negative side the isolated triple gives \(1/(\alpha+\beta)\). At a hook with a maximal generator, its horizontal predecessor may continue downwards, and its vertical predecessor may continue to the right. Depending on the surviving boundary segments the normalized weights are
+\[
+\begin{array}{c|ccc}
+ \text{continuations}&0&1&2\\ \hline
+ \text{weight}&1/(\alpha+\beta)&1/\alpha\ \text{or}\ 1/\beta&
+                                      1/\alpha+1/\beta .
+\end{array}
+\]
+This follows by removing the indicated three consecutive cells from the ribbon in \eqref{eq:Q3}. Every shared end with \(d=2\) has both continuations. The horizontal predecessor \(u\) has a vertical successor. For the vertical predecessor of \(v\), either a square gives the right neighbour as in Section~\ref{Q4}, or at a common middle it is given by the outgoing \(A\)-edge.
+
+Let \(b\) count the \(B\)'s with unshared start and shared end. The same number have shared start and unshared end. All \(b\) of the former have \(d=2\), by Section~\ref{Q5}. Among the latter there are exactly \(b-f\) with \(d=2\), since the \(r-b\) with both ends unshared already have \(d=2\). They are the only possible recoveries of weight \(1/\alpha+1/\beta\).
+
+The three functions \(1/\alpha,1/\beta,1/(\alpha+\beta)\) are linearly independent over \(\mathbb Q\). Comparing the \(1/\alpha\) coefficient gives \(b-f\ge b\). Thus \(f=0\), as claimed. Every unshared \(B\)-end has \(d=2\), and by duality every unshared \(A\)-start has \(l=2\).
+
+Return to the entire identity in Section~\ref{Q3}. Each gain now requires only the isolated cell \(u\) of \(D\), and each unshared \(v\) requires only the isolated cell immediately above it in \(D\). The former is isolated by \(l=2\) and the latter by the length-two row in \eqref{eq:Q2}. Requiring any one isolated cell gives the same sum. The \(r\) gains and \(r\) losses therefore cancel identically. No further loss is possible. An ordinary southwest arrow target would give a loss by taking just \(\Gamma_j\) in \(D\), since its source cannot lie in the principal ideal. This rules out all such arrows.
+
+\boxx{\tagg{Strip reduction}For every \(m\), dropping all arrow conditions leaves the vertical-strip specialization of \eqref{eq:Q1} unchanged. Indeed every remaining target of an arrow is forbidden by a horizontal predecessor in \(S\). The only other possible gains were the singleton \(A\)-ends, whose columns are too short for an arrow. The same conclusion holds after either symmetry of Section~\ref{Q2}.}
+
+\subsection{The strip identity on each component}\label{Q9}
+For each connected component \(C\) of \(R\), write \(P_C(t,Y)\) for the strip sum using ideals of \(C\) avoiding the horizontal targets of \(S\), and \(E_C(t,Y)\) for the ordinary vertical-strip sum using the horizontal targets of \(R\) instead. By Section~\ref{Q8} the strip identity factors into
+\[
+                       \prod_C P_C=\prod_C E_C .
+\]
+Both polynomials at each \(C\) are homogeneous and specialize at \(t=0\) to the irreducible \(K_C\). Hence they are irreducible in $\mathbb Q[t,h_1(Y),h_2(Y),\ldots]$. Indeed the extreme homogeneous degrees add under multiplication, so both factors of a homogeneous polynomial are homogeneous. A factor of positive degree cannot specialize to a nonzero constant. The specialization identifies the factors up to equality of \(K_C\), and \(E_C\) depends only on \(K_C\). Thus
+\begin{equation}
+P_C=E_C .                              \label{eq:Q4}
+\end{equation}
+
+A component of \(R\) consists of pieces of \(T\) joined from left to right by \(A\)-edges. A change of horizontal target sets gives a loss at an unshared \(v\) or a gain at an unshared \(z_0\). The former is necessarily the southwest corner of the first piece. The latter is the terminal singleton of the last piece. Indeed no \(u\) lies in a singleton piece. In degree two a gain uses \(\{u,z_0\}\), a loss the first column above and including \(v\). By \eqref{eq:Q4}, either both are present or neither. Dually in \(S\) an affected path starts at an unshared \(a_0\) and ends at an unshared \(u\).
+
+These paths give increasing label paths from \(B\)-middles to \(A\)-middles. In an individual piece one passes from the southwest index \(v\) to the northeast \(u\). The indices are vertical edges, with horizontal adjacencies corresponding to squares. The edge \(v\) attaches to the rest only at \(w\), and \(u\) only at \(y\). All intervening edges and squares survive in \(Q\), so \(w,y\) belong to the same component. Its southwest-to-northeast path increases labels, allowing equality when \(w=y\). At a bridge with shared end, pass from \(y\) through \(z=b\) to the next \(w\). A shared start works in the same direction, through \(x=a\). Each such passage strictly increases labels.
+
+\tagg{Consequence}The affected paths in \(R\) pair the \(B\)'s and \(A\)'s with unshared ends, allowing intermediate bridges at shared ends. The paths in \(S\) give the analogous pairing at unshared starts. These statements hold even if some components are unaffected in \eqref{eq:Q4}.
+
+
+\section{Strings and shared turns}\label{strings}
+We derive the string form from the strip identity before imposing any condition on sharing. An extra horizontal edge present in only one projection is called a bridge. All uses of degree refer to the prefix in \eqref{eq:Q1} unless otherwise specified.
+
+\subsection{Single and double sharing}\label{Q24}
+Write \(c\) for the common number of shared starts and shared ends.
+The equality follows from Section~\ref{Q5}. Two opposite turns cannot
+share both endpoints with one another, by convexity. A turn sharing both endpoints will be called double. From Section~\ref{Q8} we also have the following equality conditions. Every \(B\) with shared start but unshared end gives a recovery at \(v\). There can be no further negative hook with even one continuation. A double \(B\) thus has \(d>2\), since a shared end at height two gives a negative hook with two continuations. Dually a double \(A\) has \(l>2\). All other turns have the corresponding height two.
+
+\subsection{Peeling two columns in parallel}\label{Q10}\label{Q11}
+Take an affected component $C$ of $R$ from Section~\ref{Q9}. Its first column ends at an unshared $v$ and its top row ends at the unshared singleton $z_0$. Both lines have length two. Intermediate bridge targets are forbidden in both strip tests. Only $v$ and $z_0$ exchange roles.
+
+Write $G_j$ for $G$ without its first $j$ columns. Let $E(G)$ sum $t^{|J|}K_{G-J}(Y)$ over vertical-strip ideals of $G$, and let $B(G,p)$ restrict this sum to ideals omitting $p$ in the first column. The constant term is $K_G$, which determines $E(G)$ by the coproduct. The difference $E(G)-B(G,p)$ starts with $t^{|H|}K_{G-H}$, where $H$ runs from the top of column one through $p$. In fact $H$ is the unique least ideal taking $p$. If $H$ is the whole column, the difference is exactly $t^{|H|}B(G_1,p')$, where $p'$ is the topmost cell in the overlap of columns one and two. This single prohibition prevents every repeated row.
+
+For two columns $C$ already has lengths $2,1$. Otherwise the two distinguished lines are disjoint. A gain takes the top row and omits $v$. A loss takes the first column and omits the bottom of column two, since the bottom row is a singleton and the first overlap has size one. Thus with $F$ obtained by removing the top row, \eqref{eq:Q4} after division by $t^2$ gives
+\[
+ B(F,v)=B(C_1,\text{bottom of its first column}).
+\]
+Number the columns of $C$ from $1$ to $N$, with heights $c_i$. At step $j$ compare $F_j$ and $C_{j+1}$. Their restricted sums agree and the first prohibition is at the bottom. The constant terms give equality of unrestricted sums. Subtracting and comparing least terms gives equal forced lengths and equal residual skew functions. Both diagrams started with equally many columns, and the first lost one. By the maximum ordinary one-letter exponent the second lost one too, so both prohibited cells were at the bottom.
+
+For $j>0$ the second prohibition came from the overlap of columns $j+1,j+2$ of $C$. Thus this overlap is one. At $j=0$ it is one by hypothesis. Unless this was the last step, the same overlap occurs at the front of $F_j$, since the deleted top row avoids it. Forcing both columns therefore gives the next comparison with the first prohibition again at the bottom. Equal forced lengths now read $c_i=c_{i+1}$ for $i<N-1$ and $c_{N-1}-1=c_N=1$. This proves the claimed heights and overlaps.
+
+Split at the intermediate bridges. Each piece $U$ before the singleton has columns
+\[
+       r_j\VV t_j\quad(1\le j\le s),\qquad
+       r_j\HH t_{j+1}\quad (j<s),\qquad u=r_s,\quad v=t_1 .
+\]
+
+Its $v$ comes from a $B$ and its $u$ from an $A$. These turns are nondouble by Section~\ref{Q24}. The dual strip identity does the same for unshared starts. Every nondouble turn is met by one of these two constructions. Both use the same corners of the same $T$-pieces, so they agree, and the double turns of the two types are equinumerous.
+
+When $s=1$, the two consecutive vertical edges indexed by $u,v$ share the middle $y=w$. For $s>1$, successive columns of indices are connected by squares in $Q$. Restoring the endpoints of their vertical edges and omitting $x,b$ gives exactly $s-1$ consecutive squares sharing corners. Indeed the two end columns have one vertical edge in $Q$, the internal ones have two, and each overlap has two cells. They fill the whole component between $w$ and $y$, which are its southwest and northeast corners, and all vertical edges in each traversed column are in the same piece of $T$ except for the removed turn edges. Thus there is one such pair in that component. The construction after interchanging cover types pairs the same middles by the same components of $Q$. In particular the width $s$ is invariant under that operation and under order reversal.
+
+A shared start gives a directed edge of colour \(S\) from an \(A\) to a \(B\), and a shared end one of colour \(R\). These two colours are names for the two projections. Starting at a \(B\) one may follow its match to an \(A\), then either colour. These directed walks are acyclic by the label paths of Section~\ref{Q9}.
+
+\tagg{Singletons and links}\label{Q12}
+Write $f_s$ for the function of the above $s$ columns with a singleton exit on the right. Put $f_0=h_1=p_1$ and $f_1=s_{21}$. The term with largest index is $(-1)^s h_{2s+1}$ by \eqref{eq:Qjt}, so $f_0,f_1,\ldots$ are algebraically independent. A singleton exit $z_i^0$ of a matched piece can be the singleton entry $a_j^0$ of another, exactly when $a_j\VV z_i$. This is a link $i\to j$. The label path through $w_i,y_i,z_i,a_j,w_j$ shows that links increase the same order as bridges. Unlinked entries and exits are called free.
+
+\subsection{Stretches between double turns}\label{P25}
+Mark the $T$-piece of $u$ for every double $A$ and of $v$ for every double $B$. Call a component tall in a given projection if it contains a marked piece in that projection. From a double $A$ follow its bridge in $R$ and continue through matched pieces. One cannot end at an unshared end, since this would be an affected path with a tall column. By acyclicity the stretch ends at a double $B$. The argument also runs backwards and applies to $S$ with starts in place of ends. A component may contain several stretches. An intermediate piece in an $R$-stretch has both ends shared and neither start shared, so it forms a separate ribbon group in $S$. Conversely, on an $S$-stretch each intermediate piece has both starts shared and both ends unshared. It forms a separate $R$-ribbon with its singleton exit. Only the first such piece can have its recovery source in the initial tall $R$-component.
+
+\tagg{A square at each end}In the $T$-piece at a double $A$ there is a square surviving deletion of $u$. Indeed $l\ge3$ rules out a common middle. In $Q$ the left and lower neighbours of $y$ complete a square with it. Its two vertical edges give the index immediately below $u$ and a neighbour to its left in $T$. There is a further index below, with its left neighbour by skewness. These four indices give the square. Reversing order and labels gives the same assertion at a double $B$, inside its own $T$-piece.
+
+\tagg{Claim}All stretches go directly from one double turn to the other.
+Suppose some stretch has an intermediate piece. Call such a stretch occupied. In the degree-three correction identity of Sections~\ref{Q6}--\ref{Q8}, divided by $K_R$, the terms meeting a tall component $C$ of $R$ are as follows.
+\begin{itemize}
+\item A negative term \(K_{C-F}/K_C\) for each intermediate piece along an \(R\)-stretch. The hook \(F\) consists of the source of its incoming bridge and the two cells of the first column of that piece.
+\item A positive term
+\[
+               \frac{K_{C-u}}{K_C}\,\frac{f_{s-1}}{f_s}
+\]
+for each double \(A\) in \(C\) whose outgoing \(S\)-stretch is occupied. Here \(s\) is the width of its first intermediate piece.
+\end{itemize}
+Indeed every entrance in the first list has a shared end of height two. Every entrance in the second has a shared start, an unshared end and a guaranteed recovery with source \(u\). Its own \(R\)-group is a separate ribbon. No other negative hook with a continuation is possible by Section~\ref{Q24}. No free recovery uses a tall component. Its target would be in an affected path and its source an isolated singleton. All other denominators are products of ribbon functions.
+
+\tagg{Cuts}Delete the source of the bridge in either term and call the left and right parts $L,J$. The negative term also deletes the first column of $J$, leaving $J_0$. All parts are connected and nonempty. Even if an intermediate piece disappears, the final tall piece remains. In a positive term \emph{both} $L$ and $J$ contain a square, since $L$ retains the source square and $J$ contains the whole final double $B$ piece. Put $N=n(C)$ and $r_D=\row D$. Then
+\begin{equation}
+\begin{array}{c|ccc}
+       &\text{sum of indices}&\text{sum of rows}&
+                                      \text{product of interiors}\\ \hline
+ L,J   & N-1&r_C&I_C\\
+ L,J_0 & N-3&r_C-1&I_C .
+\end{array}                                                        \label{eq:P18}
+\end{equation}
+Indeed the source lies on a two-cell bridge row. The column below it remains. In a hook deletion the additional column consists of the bottom cell and the cell just above, which has a right neighbour. This loses exactly the bottom row of \(J\). All deleted cells are on both boundaries. None has a southeast diagonal neighbour, so no interior cell changes its status for \(I\).
+
+\subsection{The largest remaining index}\label{P27}
+Use these lists also in the reversed order with labels reversed, which reads $S$ backwards. Let $M$ be the largest index of a remaining part in either reading. A negative term exists in at least one reading. In every positive term
+\[
+                          2s+1<M .
+\]
+In fact that width-\(s\) piece is on the other projection's stretch immediately next to the original double source. In the opposite reading there is a negative hook entering that piece from its other end. The remaining right part contains \(2s-2\) cells of the alternating piece followed by at least the tall piece at the original double source. The latter has index at least four, by Section~\ref{P25}. Indices add across bridges. Thus \(M\ge 2s-2+4\), as claimed.
+
+Choose the reading and a term exhibiting \(M\), and fix its original component function \(F_*=K_C\). Let \(\mathcal B\) consist of all components of that projection with this function. They have the same index \(N>M\), row count and interior function by \eqref{eq:Qjt}.
+
+In the degree-three identity retain just the terms of \(\mathcal B\). They satisfy
+\begin{equation}
+\sum_{+} K_L K_J\,\frac{f_{s-1}}{f_s}
+                       =\sum_{-} K_L K_{J_0}.                    \label{eq:P19}
+\end{equation}
+Multiply the normalized identity by $F_*$. Terms outside this class have denominators coprime to $F_*$ by irreducibility and the taller column, and hence vanish modulo $F_*$. Thus $F_*$ divides the difference in \eqref{eq:P19} after clearing \emph{only} the displayed ribbon denominators. This polynomial uses indices at most $M$, whereas $F_*$ is linear in $h_N$ by \eqref{eq:Qjt}. The difference is therefore zero. Both lists are nonempty by evaluation on sufficiently many positive letters.
+
+\tagg{A mixed derivative}Put $G_D=(-1)^{r_D-1}K_D/I_D$ and $a_s=f_{s-1}/f_s$. By \eqref{eq:Qjt}, $G_D$ is $h_{n(D)}$ plus a rational expression in strictly smaller generators. The opposite row parities in \eqref{eq:P18} turn \eqref{eq:P19} into
+\begin{equation}\label{eq:P20}
+ \sum_+ a_s G_LG_J+\sum_-G_LG_{J_0}=0 .
+\end{equation}
+Set $q=N-1-M\le M$ by the existence of a positive cut. Differentiate in $h_M$. The $a_s$ are independent of it. We obtain
+\[
+ \sum_{+,M} a_s G_D+\sum_{-,M}G_E=0,\qquad n(D)=q,\quad n(E)=q-2,
+\]
+counting one term per part of index $M$, even when both attain it. Some term occurs by construction. If only the second sum occurred, its terms would all be monic in the same variable $h_{q-2}$, which is impossible. Differentiate in $h_q$ to get
+\begin{equation}\label{eq:P21}
+           0=\sum_{+,M}\big(a_s+G_D\,\partial_{h_q}a_s\big).
+\end{equation}
+
+Only now append one ordinary and one odd letter of weight $t$ to sufficiently many fixed positive letters. Each ribbon $f_j$ has leading term $2t^{2j+1}$ by \eqref{eq:Q3}. Hence $t^2 a_s\to1$ and $\partial_{h_q}a_s=O(t^{-2-q})$ by the quotient rule, since differentiation lowers weighted degree by $q$. Each $D$ contains a square, so $I_D$ has positive degree in $t$ while $K_D=O(t^q)$ by \eqref{eq:Q3}. Thus $G_D=o(t^q)$. Multiplying \eqref{eq:P21} by $t^2$ and taking the limit gives the positive number of summands on the right, a contradiction.\ep
+\section{Paths, arrows and the last comparison}\label{shared}
+By Appendix~\ref{strings} every bridge from a double turn goes directly to a double turn, in either projection. Thus the pieces containing double turns are closed under these bridges. They contribute nothing to the corrections in degree three. A shared target there needs a column of at least three cells and an extra source. Any other excluded hook with a continuation has already been ruled out by Section~\ref{Q24}, and a tall component cannot be an isolated three-cell hook. We still allow arrows to and from these pieces.
+
+\subsection{The equations on the nondouble pieces}\label{Q25}
+Among the nondouble pieces contract the matched pairs to vertices. Each vertex has at most one incoming and at most one outgoing edge, so these edges form disjoint directed paths. An \(R\)-group consists of a maximal run joined by \(R\)-edges, including a single vertex if applicable. Its width \(n\) is the sum of its vertex widths. Its \(R\)-component has function \(f_n\). The \(S\)-groups have the dual description. Other possible identifications of projections are still the links of Section~\ref{Q12}, between singleton exits and entries.
+
+Define \(a_n=f_{n-1}/f_n\) and \(b_n=f_{n-2}/f_n\) in this calculation, with \(b_n\) only used for \(n\ge2\). The \(f_0,f_1,\ldots\) are algebraically independent by their triangular expansions in the odd-indexed \(h_j\), with leading coefficient a unit, as in Section~\ref{Q12}. Here we use them as independent variables, without a specialization.
+
+The normalized equation in Section~\ref{Q6} has the following terms.
+\begin{itemize}
+\item A free recovery at a group of width \(n\) gives \(a_n/f_0\). An isolated negative hook gives \(1/f_1\), including one for each group of width one.
+\item An \(S\)-edge joins the terminal \(u\) of an \(R\)-group of width \(j\) to the initial \(v\) of another of width \(n\). The recovery is guaranteed by Section~\ref{Q24}. Removing the terminal source leaves the singleton exit and \(f_{j-1}\). The first-column deletion on the other group gives \(f_{n-1}\). This gives \(f_0a_j a_n\).
+\item At an \(R\)-edge after \(d\) columns in a group of width \(n\), the excluded hook deletes \(r_d,r_{d+1},t_{d+1}\). Its two residuals give \(f_{d-1} f_{n-d-1}/f_n\).
+\end{itemize}
+These are all terms by the equality conditions of Section~\ref{Q24}. Comparison at the pole \(f_0=0\) excludes any free recovery at \(n>1\). Every isolated negative must be matched by a free recovery of width one. Indeed these are the only terms with a pole \(f_1^{-1}\) and no factor \(f_0\) in the numerator after removing the free recoveries of larger width. Hence each width-one group has a free recovery and no extra isolated hook occurs. In particular an \(S\)-edge cannot enter a width-one \(R\)-group. Complementation interchanges $A$ and $B$ while preserving which endpoints are starts and which are ends. It reverses the directed edges and preserves the two edge colours and group widths, so neither end of such an edge can be in a width-one group.
+
+\subsection{Matching the Laurent monomials}\label{Q26}
+The surviving equality is
+\begin{equation}
+\sum_{S\text{-edges}} f_0a_j a_n
+       =\sum_{R\text{-edges}}\frac{f_{d-1}f_{n-d-1}}{f_n}.       \label{eq:Q16}
+\end{equation}
+As all coefficients are positive, the two multisets of Laurent monomials agree. An \(S\)-edge has to join \(R\)-groups whose widths differ by one, to cancel one of the two denominator factors. An \(R\)-edge must cut off width one on one side, and its full group has width at least three. The denominator after cancellation on the left is indexed by the larger incident width. Interchanging the roles by order reversal gives all the dual assertions.
+
+It follows that every edge joins a vertex of width one to a vertex of width at least two. Indeed, if a run has more than one edge, only its first and last edges can cut off a single column. Hence it has at most two edges. With two, both outer vertices have width one. The middle cannot have width one, as its group in the opposite colour would then have width one and would meet an edge of the original colour. The one-edge case follows from the total width bound. Every vertex of width one on a path must have two incident edges of different colours by the same opposite-colour restriction.
+
+Consider the first two large vertices $A,B$ on a nonempty path. They are separated by a single width-one vertex, which belongs to the $R$-group of one and the $S$-group of the other. Thus their respective group widths differ by one in each colour. At a large vertex $A$ the sum of its two group widths is $2s_A+\deg A$, where $s_A$ is its width. Each group adds just the adjacent small vertices of its colour. Hence $\deg A$ and $\deg B$ have the same parity. As $\deg A=1$, also $\deg B=1$ and the path ends there. The two differences give
+\[
+             |s_A+1-s_B|=|s_A-s_B-1|=1.
+\]
+Thus the path has widths $(s,1,s)$ with $s\ge2$ and colours $RS$ or $SR$.
+
+\tagg{Eligible sources and targets}A width-one group is now an isolated vertex. It has a free entry and no incoming arrow by the recovery test, and dually a free exit and no outgoing arrow. In each longer $R$-group only the terminal $u$ can be an arrow source. Indeed, at an internal $r_j$ the outgoing common horizontal edge gives a three-cell principal filter in $S$ with a continuation, excluded by the dual of Section~\ref{Q24}. At an intermediate $R$-bridge the source is an $A$ with unshared start and shared end. Its guaranteed dual recovery precludes any outgoing arrow. The only possible targets in a group are the first $v$ and the targets at intermediate $R$-bridges. Other $t_j$ have a hook with a continuation in $R$. The singleton exit is too short. Outside these groups, ordinary arrow targets have principal ideals of size at least four in $R$. A southwest target is excluded by Section~\ref{Q8}, and all excluded three-cell hooks have been accounted for. The dual bound holds in $S$ for ordinary sources.
+
+\subsection{A rotation on one string}\label{T8}
+For a single string with two free indices \(a_0,z_0\), denote the columns of \(U\) by \(r_i\VV t_i\), \(1\le i\le s\), from left to right. Their horizontal edges are \(r_i\HH t_{i+1}\) for \(i<s\). Here \(u=r_s,\ v=t_1\). This notation includes the single middle case \(s=1\). Consider a reference version of \eqref{eq:Q1} with just the requirement
+\begin{equation}
+v\in J\ \Longrightarrow\ u\in J .          \label{eq:T6}
+\end{equation}
+For \(s=1\) it is automatic. In an isolated pair with $s>1$ it corresponds to the possible jump $x\VV b$. For the calculation take the internal horizontal edges in both projections, the entry edge only in $S$ and the exit edge only in $R$.
+
+\boxx{\tagg{Rotation identity}The reference sum equals \(\Delta K_R\) for every string length \(s\). No symmetry of the original order is needed for this calculation.}
+
+\bp Work with finite ordered alphabets $X<Y$ and letter weights $d_i$. A filling of $U$, read from $u$ to $v$, gives an alternating word
+\[
+   w=(w_1,\ldots,w_{2s}),\qquad i=w_1<w_2\ge w_3<\cdots<w_{2s}=j .
+\]
+In $K_R(X+Y)$ the entry is free and the exit must be at least $i$.
+In the reference sum, if $j\in X$ then $i\in X$, the entry must be at most $j$ and the exit is free. If $j\in Y$ the entry is free, and the exit is constrained only when $i\in Y$.
+
+Consequently, after factoring out the free letter $\sum_k d_k$, the difference at $w$ is
+\[
+   \sum_k d_k\big(
+   \ind_{\{i\in X,\ k\le j,\ k<i\}}
+    -\ind_{\{j\in X,\ k>j,\ k\ge i\}}\big).
+\]
+For instance, if $i,j\in X$, this is the difference between $k\le j$ and $k\ge i$, with their intersection cancelled. Append $k$ to the word. Rotate each positive word two places to the left,
+\[
+ (w_1,w_2,\ldots,w_{2s},k)\longmapsto
+ (w_3,\ldots,w_{2s},k,w_1,w_2).
+\]
+Its first $2s$ letters alternate as required, the new last letter $w_2$ exceeds $w_1\in X$ and is at least the new first letter. This is a negative word. Rotation two places to the right is the inverse, including for $s=1$ where $(i,j,k)$ goes to $(k,i,j)$. Weights are preserved, proving the identity.\ep
+
+\subsection{One reference sum in degree four}\label{Q13}
+Use all $R$-ideals and ignore arrows. In every $R$-group of width $n\ge2$, forbid the first $v=t_1$. Use the entire ribbon in the suffix, including its exit. In the prefix retain all $r_j\HH t_{j+1}$, even the $R$-bridges, but omit $u\HH z_0$ at the exit. No incoming edge at $v$ is relevant while it is forbidden. For isolated short groups take the exact sum of Section~\ref{T8}. Elsewhere, including on tall components, use the ordinary coproduct of $R$. This reference sum factors over the groups even when an entry and an exit are linked.
+
+For one group $C$ under this prohibition append a fresh singleton entry and replace the prohibition by \eqref{eq:T6}, imposing $a_0\HH v$ in the prefix. This gives exactly $K_C(X+Y)p_1(X+Y)$ by the rotation identity. The first restored term selects $a_0,r_1,v,u$ in degree four. Its prefix function is $s_{21}(X)h_1(X)$ and its suffix function $p_1(Y)f_{n-2}(Y)$. Indeed the exit becomes isolated. At the first differing degree the fresh factor cancels as $p_1(Y)$. The total deficit from $K_R(X+Y)$, divided by $K_R(Y)$, therefore starts in degree four with
+\begin{equation}
+ s_{21}(X)h_1(X)\sum_{\text{groups of width }n\ge2} b_n,
+ \qquad b_n=f_{n-2}/f_n . \label{eq:Q5}
+\end{equation}
+All quotients refer to $Y$.
+
+\subsection{Subtracting the triples on a path}\label{Q27}
+Compare the actual sum to this reference. Through degree three the only differences on a path are $+s_{21}$ at its $S$-edge and $-s_{21}$ at its $R$-edge. Their normalized suffix weights are equal by \eqref{eq:Q16}, since $f_0 a_s a_{s+1}=f_0f_{s-1}/f_{s+1}$. Apply \eqref{extend} with $d=3$. An extra cell contributes zero if it preserves admission under both rules and is isolated in each admitted prefix. In that case $\Delta_J=h_1\Delta_I$. Isolation in $R$ alone does not suffice, as the entry restoring an excluded hook will illustrate. No four-cell ideal contains two such triples. On the same path they meet only at the last $r_{s+1}$ of the first group in order $RS$, or at the first $r_1$ of the second in order $SR$.
+
+\tagg{The $S$-edge}The triple consists of the final $r_j$ of the source group and $r_1,t_1$ of the target group. Both widths exceed one. Recovery rules out any arrow into $t_1$. The adjacent $t_j$ at the source or $t_2$ at the target would need another predecessor. The exit, if taken, is independent in the prefix. Every extension therefore cancels.
+
+\tagg{The $R$-edge}Put $n=s+1$ and let $d=1$ or $n-1$ be the cut. The triple is $r_d,r_{d+1},t_{d+1}$. An available exit is again independent. Adjacent bottom cells need an extra predecessor except for $t_1$ when $d=1$. This extension is forbidden in both sums, since its required source is outside the four cells. Equation \eqref{extend} adds back $s_{21}h_1$ with suffix weight $b_n$.
+
+A true restoration of this hook would instead need the singleton entry $a_0$ of its shared target. If the entry is linked, its required $R$-predecessor is outside the hook. Indeed the predecessor would have to be a terminal $u$ of a group ending strictly earlier in label order, since the link leads into the target piece. Neither $r_d$ nor $r_{d+1}$ can serve. An incoming arrow also prevents the restoration, since its source is outside the $R$-principal ideal and cannot be the singleton $a_0$. Let $\eta_d=1$ if the entry is free and no arrow enters that target, and $0$ otherwise. When restored, the prefix has function $s_{21}h_1$ and the weight is
+\[
+ \frac{f_{d-1}f_{n-d-1}}{f_0 f_n}=b_n .
+\]
+Thus the net correction has prefix $s_{21}h_1$ and weight
+\begin{equation}
+                    \big(\ind_{\{d=1\}}+\eta_d\big)b_n. \label{eq:bridge}
+\end{equation}
+The first summand undoes a subtraction. For the second the uncorrected difference is zero, since both prefixes give $s_{21}h_1$. The correction restores $s_{21}h_1$ from the excluded triple. They use different four-cell sets.
+
+\subsection{Initial columns and exterior components}\label{Q14}
+An initial $v_i$ with shared start already occurred in the positive triple. With unshared start and width $n\ge2$ it needs a link or an arrow, since free recovery in degree three is excluded. Let $L_i$ consist of the arrow sources into $v_i$ and let $U_i$ be empty for a free entry or $\{u_j\}$ for an entry linked from group $j$. These minimal sources lie outside $\{r_1,v_i,a_i^0\}$ by the cover condition and acyclicity. The least restoration has size $3+|L_i\cup U_i|$. Thus the link and an arrow from the same source count only once. The prefix again gives $s_{21}h_1$. In the linked case $z_j^0=a_i^0$ has no horizontal predecessor in $S$, so $u_j$ is independent in this prefix.
+
+The following table lists normalized suffix weights. Write $j$ for another group of width $l$ and $F$ for a component outside the groups, possibly tall. At most one row applies to each initial column.
+\begin{equation}
+\begin{array}{l|c}
+ \text{condition}&\text{weight}\\ \hline
+ \text{free, unique arrow from }u_i & b_n\\
+ \text{free, unique arrow from }u_j & a_n a_l\\
+ \text{link } j\to i,\ \text{no arrow except possibly from }u_j &a_n a_l\\
+ \text{free, unique arrow from }e\text{ in }F&a_n\, K_{F-e}/(p_1 K_F)
+\end{array} \label{eq:Q6}
+\end{equation}
+In the second row removing $u_j$ leaves an isolated exit and $f_{l-1}$, cancelling the cost of the free entry. In the third row that exit is itself used.
+
+The remaining changes are losses at targets with four-cell principal ideals in exterior or tall components. Each is counted once, since a missing source lies outside the ideal. An ordinary principal ideal here has the function of a straight shape, by rotation. A shared target in a tall component has shape a rotated $(2,1,1)$ if it fits at all. Its missing $S$-source lies outside by Section~\ref{Q5}. It contributes neither $s_{31}$ nor $s_{22}$. These losses cannot overlap the preceding triples in degree four. A fourth cell extending a triple in a different component is simply a minimal cell there and cannot itself be a target.
+
+\tagg{Separating the losses}By Pieri's rule $s_{21}h_1=s_{31}+s_{22}+s_{211}$. For either $s_{31}$ or $s_{22}$, the sum of initial restorations and path corrections equals the deficit plus the corresponding losses. All weights are positive on sufficiently many positive letters.
+
+First use $s_{31}$ and append one ordinary letter $t$ to $Y$. The degree at infinity of a skew function is its number of columns. Every positive correction is $O(t^{-2})$ since $a_n=O(t^{-1})$, $b_n=O(t^{-2})$ and $K_{F-e}/K_F=O(1)$. Thus a rotated $(3,1)$ loss must erase at least two columns. In particular all four deleted cells lie on the southeast boundary. Indeed, only the leftmost cell in the row of three could have a southeast diagonal neighbour. If it did, the next row would extend under both left cells by skewness, and only the rightmost column would disappear.
+
+Now append an ordinary and an odd letter, both of weight $t$, to the original $Y$. By \eqref{eq:Q3} the degree drop is the number of boundary cells removed. Thus every $(3,1)$ loss, deficit and path correction is $O(t^{-4})$, since $a_n$ has degree $-2$ and $b_n$ has degree $-4$. A restoration in the last row of \eqref{eq:Q6} has degree $-3$ if $e$ is interior, and $-4$ otherwise. Positivity rules out the former. In the $s_{22}$ equation each square loss removes exactly three boundary cells, while every other term has degree $-4$. There are therefore no square losses, and the equation becomes
+\begin{equation}
+ \sum_{\text{initial restorations}}\!\!\text{weight}
+   +\sum_{R\text{-bridges on paths}}(\ind_{\{d=1\}}+\eta_d)b_{s+1}
+       =\sum_{\text{groups of width }n\ge2} b_n . \label{eq:Q7}
+\end{equation}
+Comparison of the full functions now excludes every other degree-four loss as well.
+
+\tagg{Exterior sources}Specialize \(Y\) to two unit weights followed by sufficiently many weights \(\epsilon>0\), and let \(\epsilon\) tend to zero. All \(f_s\) have positive finite limits, since their columns have length at most two. A skew function has order of vanishing equal to the number of cells strictly below the first two cells of their columns, by the greatest content. If the column of \(e\) in \(F\) has length at least three, the last ratio in \eqref{eq:Q6} diverges, contradicting \eqref{eq:Q7}.
+
+Transpose the skew functions in \eqref{eq:Q7} and repeat. Each $f_s$ also has row lengths at most two. Thus the row at $e$ has length at most two. The minimal cell $e$ has no southeast diagonal neighbour, so its filter in $F$ consists only of its row and column and has size at most three. No differing edge starts at $e$. Its vertical successor excludes a singleton entry, its component excludes a nondouble group source, and its column length excludes a double source. A first differing edge along a path from $e$ would have to start there, since its source is minimal in the projection containing it. Hence the filters agree in $R,S$. The dual bound for ordinary sources at the end of Section~\ref{Q26} excludes it.
+
+\subsection{The least exceptional width}\label{Q28}
+Now \eqref{eq:Q7} is an equality of positive Laurent sums in independent $f_j$. A cross term $a_n a_l=b_k$ requires a numerator to cancel a denominator, forcing $\{n,l\}=\{k-1,k\}$. An isolated short group has neither a link nor an arrow available.
+
+Consider both order readings, also allowing the interchange of cover types. Mark the width $s$ of every path $(s,1,s)$. For an isolated vertex of width $s\ge2$ mark $s$ if either singleton is linked or the set of incident arrows differs from $\{u\to v\}$ for its own $u,v$.
+
+Suppose $k$ is the smallest marked width among these readings. In each reading, a group of width less than $k$ is isolated and unavailable to a cross term. Thus no cross term supplies $b_k$. No bridge correction supplies it either, since that would require a path $(k-1,1,k-1)$. Each group of width $k$ supplies at most one copy, so all must supply one by the first row of \eqref{eq:Q6}. This gives a free entry with just its own incoming arrow. Reversing the order gives a free exit with just its own outgoing arrow.
+
+This rules out a marked isolated vertex at $k$. If there is a path $(k,1,k)$, complement the labels if needed to read it as $RS$. Its final $R$-group has width $k$ and a shared start, so it cannot supply its copy. This rules out all marks. There are no links, and the arrows on the nondouble groups are determined.
+
+\subsection{The final principal ideal}\label{Q30}
+Retain the forced arrows on the isolated long groups and temporarily drop every other arrow. The reference identity of Section~\ref{T8} is now exact on all nondouble pieces. If any double turns remain, take the smallest size of an $R$-principal ideal at a shared target in their components. At that size each such ideal is excluded in $S$ by Section~\ref{Q5}. No earlier change was possible, and no gain is possible at this size. Multiplication by the exact factors leaves this first nonzero deficit. Restoring the dropped arrows can only decrease the sum on positive alphabets, a contradiction.
+
+Without double turns the retained identity is exact everywhere. Any additional arrow would remove a positive term. Its target would be exterior, and the principal ideal of the target in its own component excludes the source, even if the source belongs to that component. Thus the only vertical jumps are $x\VV b$ on long pairs. Interchanging cover types gives exactly $a\HH z$ on the same pairs.
+
+\tagg{Return to the original diagrams}All endpoints are distinct and their attachment lines have length two. Indeed the singleton columns at $z_0,a_0$ in $T$ give the two vertical lines, and transposition gives the horizontal lines at $x,b$. Section~\ref{Q11} gives the central strings.
+A connection consisting of a single column would give the two-cell link excluded by \eqref{eq:Q7}, and a single row gives its transpose. The labels order the pairs along connections. Indeed \(a,b\) have labels below \(w\), and \(x,z\) above \(y\), with \(\omega(w)\le\omega(y)\). Within each pair the four endpoints therefore lie in four different components of \(Q\). The only possibilities for a connection are from an \(x\) or \(z\) to an \(a\) or \(b\) of a later pair. Connectedness excludes components with no endpoint or middle. This proves the structure theorem.\ep
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\addcontentsline{toc}{section}{References}
+\bibitem{BRvW}
+F. Barekat, V. Reiner and S. van Willigenburg,
+\href{https://personal.math.ubc.ca/~steph/papers/irredfixaimFINAL.pdf}{Corrigendum to
+“Coincidences among skew Schur functions”}, Theorem~1.
+
+\bibitem{BM}
+S. Billey and P. McNamara,
+\href{https://arxiv.org/abs/1505.01115}{The contributions of Stanley to
+the fabric of symmetric and quasisymmetric functions},
+arXiv:1505.01115, Section~2.
+
+\bibitem{McN}
+P. McNamara,
+\href{https://arxiv.org/abs/math/0410301}{Cylindric skew Schur functions},
+\emph{Adv. Math.} \textbf{205} (2006), 275--312.
+
+\bibitem{RSvW}
+V. Reiner, K. Shaw and S. van Willigenburg,
+\href{https://arxiv.org/abs/math/0602634}{Coincidences among skew Schur functions},
+\emph{Adv. Math.} \textbf{216} (2007), 118--152.
+
+\bibitem{Stanley}
+R. P. Stanley, \emph{Ordered Structures and Partitions},
+Memoirs of the American Mathematical Society, no.~119, 1972.
+\end{thebibliography}
+\end{document}
